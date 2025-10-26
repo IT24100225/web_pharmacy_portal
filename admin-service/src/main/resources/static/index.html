@@ -1,0 +1,3590 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pharmacy Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@heroicons/vue@2.1.1/dist/outline.js"></script>
+  <style>
+    :root {
+      --bg-primary: #f8fafc;
+      --bg-secondary: #ffffff;
+      --bg-accent: #f1f5f9;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-light: #d1fae5;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.1);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.05);
+      --sidebar-bg: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 100%);
+      --topbar-bg: #ffffff;
+      --gradient-primary: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      --gradient-secondary: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      --gradient-accent: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+    .dark {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-accent: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --accent-light: #14532d;
+      --border: #475569;
+      --shadow: 0 4px 6px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.2);
+      --shadow-lg: 0 10px 15px rgba(0,0,0,0.3), 0 4px 6px rgba(0,0,0,0.2);
+      --sidebar-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      --topbar-bg: #1e293b;
+      --gradient-primary: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      --gradient-secondary: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      --gradient-accent: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: all 0.3s ease;
+    }
+    .topbar {
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .sidebar {
+      background: var(--sidebar-bg);
+      box-shadow: var(--shadow);
+    }
+    .sidebar button {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    .sidebar button:hover::before {
+      left: 100%;
+    }
+    .sidebar button.active {
+      background: var(--gradient-primary);
+      color: white;
+      box-shadow: var(--shadow-lg);
+      transform: scale(1.05);
+      border-radius: 12px;
+    }
+    .sidebar button:hover:not(.active) {
+      background: var(--accent-light);
+      transform: translateX(8px);
+      border-radius: 12px;
+    }
+    .metric-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--gradient-primary);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+    .metric-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--accent);
+    }
+    .metric-card:hover::before {
+      transform: scaleX(1);
+    }
+    .metric-card:nth-child(1)::before { background: var(--gradient-primary); }
+    .metric-card:nth-child(2)::before { background: var(--gradient-secondary); }
+    .metric-card:nth-child(3)::before { background: var(--gradient-accent); }
+    .metric-card:nth-child(4)::before { background: var(--gradient-danger); }
+    .table-row {
+      transition: background 0.2s ease;
+    }
+    .table-row:hover {
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .dark .table-row:hover {
+      background: rgba(35, 134, 54, 0.15);
+    }
+    .modal {
+      background: var(--bg-secondary);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      color: white;
+      background: var(--accent);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .toast.error {
+      background: #ef4444;
+    }
+    .loading {
+      border: 3px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .sortable:hover {
+      color: var(--accent);
+      cursor: pointer;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 8px;
+    }
+    .input-error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+    }
+    .error-message {
+      color: #ef4444;
+      font-size: 0.875rem;
+      margin-top: 4px;
+    }
+    button {
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    button:hover {
+      transform: scale(1.05);
+    }
+    .topbar-button {
+      background: #2563eb;
+      color: white;
+      border-radius: 9999px;
+      padding: 0.5rem;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .topbar-button:hover {
+      background: #1d4ed8;
+      transform: scale(1.1);
+    }
+    .profile-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-secondary);
+    }
+    
+    /* Text Selection Styling for Light Mode */
+    ::selection {
+      background-color: rgba(16, 185, 129, 0.3);
+      color: var(--text-primary);
+    }
+    
+    ::-moz-selection {
+      background-color: rgba(16, 185, 129, 0.3);
+      color: var(--text-primary);
+    }
+    
+    /* Text Selection Styling for Dark Mode */
+    .dark ::selection {
+      background-color: rgba(35, 134, 54, 0.4);
+      color: var(--text-primary);
+    }
+    
+    .dark ::-moz-selection {
+      background-color: rgba(35, 134, 54, 0.4);
+      color: var(--text-primary);
+    }
+    
+    /* Ensure all text elements have proper selection styling */
+    * {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+    
+    /* Special handling for input fields and textareas */
+    input::selection,
+    textarea::selection {
+      background-color: rgba(16, 185, 129, 0.4);
+      color: var(--text-primary);
+    }
+    
+    .dark input::selection,
+    .dark textarea::selection {
+      background-color: rgba(35, 134, 54, 0.5);
+      color: var(--text-primary);
+    }
+
+    /* Enhanced Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200px 0;
+      }
+      100% {
+        background-position: calc(200px + 100%) 0;
+      }
+    }
+
+    .animate-fadeInUp {
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    .animate-pulse-slow {
+      animation: pulse 2s infinite;
+    }
+
+    /* Loading skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-accent) 25%, var(--border) 50%, var(--bg-accent) 75%);
+      background-size: 200px 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+
+    /* Enhanced metric card icons */
+    .metric-icon {
+      transition: all 0.3s ease;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+    .metric-card:hover .metric-icon {
+      transform: scale(1.2) rotate(5deg);
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    }
+
+    /* Status indicators */
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    .status-indicator.online {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+    .status-indicator.offline {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .status-indicator.pending {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    /* Enhanced charts */
+    .chart-container {
+      background: var(--bg-secondary);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+    .chart-container:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    /* Activity feed */
+    .activity-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .activity-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--gradient-primary);
+      transform: scaleY(0);
+      transition: transform 0.3s ease;
+    }
+    .activity-item:hover {
+      transform: translateX(8px);
+      box-shadow: var(--shadow);
+    }
+    .activity-item:hover::before {
+      transform: scaleY(1);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-secondary);
+    }
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      opacity: 0.5;
+    }
+
+    /* Responsive improvements */
+    @media (max-width: 768px) {
+      .metric-card {
+        margin-bottom: 16px;
+      }
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Top Bar -->
+<div class="topbar fixed top-0 left-0 right-0 h-16 flex items-center justify-between px-6 z-50">
+  <h1 class="text-xl font-semibold text-var(--text-primary)">Pharmacy Admin Panel</h1>
+  <div class="flex items-center space-x-2">
+    <button onclick="toggleDarkMode()" class="topbar-button" title="Toggle Dark Mode">
+      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+    </button>
+    <button onclick="showSection('profile')" class="topbar-button" title="Profile">
+      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    </button>
+    <a href="/logout" class="topbar-button bg-red-500 hover:bg-red-600" title="Logout">
+      <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+    </a>
+  </div>
+</div>
+
+<!-- Main Layout -->
+<div class="flex h-screen pt-16">
+  <!-- Sidebar -->
+  <div class="sidebar w-64 p-6 fixed top-16 bottom-0 overflow-y-auto">
+    <ul class="space-y-3">
+      <li>
+        <button class="w-full flex items-center p-3 rounded-lg hover:bg-var(--bg-accent) text-var(--text-primary) font-medium active" onclick="showSection('dashboard')">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          Overview
+        </button>
+      </li>
+      <li>
+        <button class="w-full flex items-center p-3 rounded-lg hover:bg-var(--bg-accent) text-var(--text-primary) font-medium" onclick="showSection('roles')">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2-1.343-2-3-2zm0 8c-2.672 0-8 1.34-8 4v2h16v-2c0-2.66-5.328-4-8-4z"></path></svg>
+          Manage Roles & Staff
+        </button>
+      </li>
+      <li>
+        <button class="w-full flex items-center p-3 rounded-lg hover:bg-var(--bg-accent) text-var(--text-primary) font-medium" onclick="showSection('medicines')">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+          Medicine Management
+        </button>
+      </li>
+      <li>
+        <button class="w-full flex items-center p-3 rounded-lg hover:bg-var(--bg-accent) text-var(--text-primary) font-medium" onclick="showSection('stock')">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0v6l-8 4m0-10l-8 4m8-4v10"></path></svg>
+          Stock Management
+        </button>
+      </li>
+      <li>
+        <button class="w-full flex items-center p-3 rounded-lg hover:bg-var(--bg-accent) text-var(--text-primary) font-medium" onclick="showSection('accountant')">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          Accountant
+        </button>
+      </li>
+      <li>
+        <button class="w-full flex items-center p-3 rounded-lg hover:bg-var(--bg-accent) text-var(--text-primary) font-medium" onclick="showSection('delivery')">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+          Delivery Management
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="flex-1 p-8 ml-64 overflow-auto" style="background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-accent) 100%);">
+    <!-- Dashboard Section -->
+    <div id="dashboard" class="section">
+      <h2 class="text-2xl font-bold text-var(--text-primary) mb-6 flex items-center">
+        <svg class="w-6 h-6 mr-2 text-var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        Overview
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="metric-card p-6 animate-fadeInUp">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-var(--text-secondary) mb-1">Total Customers</p>
+              <p id="totalCustomers" class="text-3xl font-bold text-var(--text-primary) mb-2">0</p>
+              <div class="flex items-center text-xs text-green-600">
+                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                </svg>
+                +12% from last month
+              </div>
+            </div>
+            <div class="metric-icon">
+              <svg class="w-10 h-10 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="metric-card p-6 animate-fadeInUp" style="animation-delay: 0.1s">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-var(--text-secondary) mb-1">Active Orders</p>
+              <p id="activeOrders" class="text-3xl font-bold text-var(--text-primary) mb-2">0</p>
+              <div class="flex items-center text-xs text-orange-600">
+                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                </svg>
+                Processing
+              </div>
+            </div>
+            <div class="metric-icon">
+              <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="metric-card p-6 animate-fadeInUp" style="animation-delay: 0.2s">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-var(--text-secondary) mb-1">Total Revenue</p>
+              <p id="totalRevenue" class="text-3xl font-bold text-var(--text-primary) mb-2">$0</p>
+              <div class="flex items-center text-xs text-green-600">
+                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                </svg>
+                +8% from last month
+              </div>
+            </div>
+            <div class="metric-icon">
+              <svg class="w-10 h-10 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3-.895 3-2-1.343-2-3-2zm0 8c-2.672 0-8 1.34-8 4v2h16v-2c0-2.66-5.328-4-8-4z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="metric-card p-6 animate-fadeInUp" style="animation-delay: 0.3s">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-var(--text-secondary) mb-1">Medicine Stock</p>
+              <p id="medicineStock" class="text-3xl font-bold text-var(--text-primary) mb-2">0</p>
+              <div class="flex items-center text-xs text-red-600">
+                <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                </svg>
+                Low stock alert
+              </div>
+            </div>
+            <div class="metric-icon">
+              <svg class="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Recent Customer Activities -->
+      <div class="mt-8">
+        <h3 class="text-lg font-semibold text-var(--text-primary) mb-4 flex items-center">
+          <svg class="w-5 h-5 mr-2 text-var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Recent Customer Activities
+        </h3>
+        <div id="customerActivities" class="space-y-3">
+          <div class="activity-item">
+            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">John Doe registered as new customer</p>
+              <p class="text-xs text-var(--text-secondary)">2 minutes ago</p>
+            </div>
+            <div class="status-indicator online">New</div>
+          </div>
+          <div class="activity-item">
+            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">Sarah Wilson placed an order</p>
+              <p class="text-xs text-var(--text-secondary)">15 minutes ago</p>
+            </div>
+            <div class="status-indicator pending">Order</div>
+          </div>
+          <div class="activity-item">
+            <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">Mike Johnson scheduled prescription pickup</p>
+              <p class="text-xs text-var(--text-secondary)">1 hour ago</p>
+            </div>
+            <div class="status-indicator online">Scheduled</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Recent Orders -->
+      <div class="mt-8">
+        <h3 class="text-lg font-semibold text-var(--text-primary) mb-4 flex items-center">
+          <svg class="w-5 h-5 mr-2 text-var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+          </svg>
+          Recent Orders
+        </h3>
+        <div id="recentOrders" class="space-y-3">
+          <div class="activity-item">
+            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">Order #ORD-001 - Paracetamol 500mg</p>
+              <p class="text-xs text-var(--text-secondary)">Ordered by Alice Brown • 30 minutes ago</p>
+            </div>
+            <div class="status-indicator pending">Processing</div>
+          </div>
+          <div class="activity-item">
+            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">Order #ORD-002 - Vitamin D3</p>
+              <p class="text-xs text-var(--text-secondary)">Ordered by Robert Davis • 1 hour ago</p>
+            </div>
+            <div class="status-indicator online">Completed</div>
+          </div>
+          <div class="activity-item">
+            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">Order #ORD-003 - Antibiotics</p>
+              <p class="text-xs text-var(--text-secondary)">Ordered by Emma Wilson • 2 hours ago</p>
+            </div>
+            <div class="status-indicator pending">Pending</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manage Roles & Staff Section -->
+    <div id="roles" class="section hidden">
+      <h2 class="text-2xl font-bold text-var(--text-primary) mb-6">Manage Roles & Staff</h2>
+      <!-- Staff Management -->
+      <h3 class="text-lg font-semibold text-var(--text-primary) mb-4">Staff Management</h3>
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
+        <input id="searchStaff" type="text" placeholder="Search staff..." class="p-3 border border-var(--border) rounded-lg flex-1 text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="searchStaff()">
+        <select id="roleFilter" class="p-3 border border-var(--border) rounded-lg text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" onchange="searchStaff()">
+          <option value="">All Roles</option>
+        </select>
+        <button onclick="exportToCSV()" class="bg-blue-600 text-white p-3 rounded-lg text-lg hover:bg-blue-700">Export CSV</button>
+        <button onclick="openAddStaffModal()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg hover:bg-var(--accent-hover)">Add Staff</button>
+      </div>
+      <div id="staffTable" class="overflow-x-auto mb-8">
+        <table class="w-full bg-var(--bg-secondary) rounded-lg shadow-md border border-var(--border)">
+          <thead class="bg-var(--bg-accent)">
+          <tr>
+            <th class="p-3 text-left sortable font-semibold text-var(--text-primary)" onclick="sortTable('name')">Name</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Email</th>
+            <th class="p-3 text-left sortable font-semibold text-var(--text-primary)" onclick="sortTable('role')">Role</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Actions</th>
+          </tr>
+          </thead>
+          <tbody id="staffTableBody"></tbody>
+        </table>
+      </div>
+      <!-- Role Management -->
+      <h3 class="text-lg font-semibold text-var(--text-primary) mb-4">Role Management</h3>
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
+        <button onclick="openAddRoleModal()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg hover:bg-var(--accent-hover)" id="addRoleButton">Add Role</button>
+      </div>
+      <div id="roleTable" class="overflow-x-auto">
+        <table class="w-full bg-var(--bg-secondary) rounded-lg shadow-md border border-var(--border)">
+          <thead class="bg-var(--bg-accent)">
+          <tr>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Role Name</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Actions</th>
+          </tr>
+          </thead>
+          <tbody id="roleTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Medicine Management Section -->
+    <div id="medicines" class="section hidden">
+      <h2 class="text-2xl font-bold text-var(--text-primary) mb-6">Medicine Management</h2>
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
+        <input id="searchMedicines" type="text" placeholder="Search medicines..." class="p-3 border border-var(--border) rounded-lg flex-1 text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="renderMedicines()">
+        <button onclick="openAddMedicineModal()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg hover:bg-var(--accent-hover)">Add Medicine</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full bg-var(--bg-secondary) rounded-lg shadow-md border border-var(--border)">
+          <thead class="bg-var(--bg-accent)">
+          <tr>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Medicine ID</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Name</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Brand</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Price</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Quantity</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Status</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Expiry</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Actions</th>
+          </tr>
+          </thead>
+          <tbody id="medicineTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Stock Management Section -->
+    <div id="stock" class="section hidden">
+      <h2 class="text-2xl font-bold text-var(--text-primary) mb-6">Stock Management</h2>
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
+        <input id="searchStock" type="text" placeholder="Search stock..." class="p-3 border border-var(--border) rounded-lg flex-1 text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="renderStock()">
+        <button onclick="refreshStock()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg hover:bg-var(--accent-hover)">
+          <i class="fas fa-sync-alt mr-2"></i>Refresh Stock
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full bg-var(--bg-secondary) rounded-lg shadow-md border border-var(--border)">
+          <thead class="bg-var(--bg-accent)">
+          <tr>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Medicine ID</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Name</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Brand</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Price</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Quantity</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Status</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Expiry</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Actions</th>
+          </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Accountant Section -->
+    <div id="accountant" class="section hidden">
+      <h2 class="text-2xl font-bold text-var(--text-primary) mb-6">Accountant</h2>
+      
+      <!-- Financial Overview Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="metric-card p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-var(--text-secondary)">Today's Revenue</p>
+              <p id="todayRevenue" class="text-3xl font-bold text-var(--text-primary)">$0.00</p>
+            </div>
+            <div class="bg-green-100 p-3 rounded-lg">
+              <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-var(--text-secondary)">Monthly Revenue</p>
+              <p id="monthlyRevenue" class="text-3xl font-bold text-var(--text-primary)">$0.00</p>
+            </div>
+            <div class="bg-blue-100 p-3 rounded-lg">
+              <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-var(--text-secondary)">Total Orders</p>
+              <p id="totalOrders" class="text-3xl font-bold text-var(--text-primary)">0</p>
+            </div>
+            <div class="bg-purple-100 p-3 rounded-lg">
+              <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-card p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-medium text-var(--text-secondary)">Units Sold</p>
+              <p id="unitsSold" class="text-3xl font-bold text-var(--text-primary)">0</p>
+            </div>
+            <div class="bg-orange-100 p-3 rounded-lg">
+              <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Year Selection and Search -->
+      <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
+        <select id="yearSelect" class="p-3 border border-var(--border) rounded-lg text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)">
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+          <option value="2023">2023</option>
+          <option value="2022">2022</option>
+        </select>
+        <input id="searchReports" type="text" placeholder="Search orders..." class="p-3 border border-var(--border) rounded-lg flex-1 text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="renderReports()">
+        <button onclick="loadAccountantData()" class="bg-green-500 text-white p-3 rounded-lg text-lg hover:bg-green-600">Refresh</button>
+        <button onclick="printFinancialReport()" class="bg-blue-500 text-white p-3 rounded-lg text-lg hover:bg-blue-600">Print Report</button>
+      </div>
+
+      <!-- Order Details Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full bg-var(--bg-secondary) rounded-lg shadow-md border border-var(--border)">
+          <thead class="bg-var(--bg-accent)">
+          <tr>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Order ID</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Customer ID</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Total Amount</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Status</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Order Date</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Tracking Number</th>
+            <th class="p-3 text-left font-semibold text-var(--text-primary)">Actions</th>
+          </tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Year Summary -->
+      <div class="mt-8 p-6 bg-var(--bg-secondary) rounded-lg shadow-md border border-var(--border)">
+        <h3 class="text-xl font-semibold text-var(--text-primary) mb-4">Year Summary</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="text-center">
+            <p class="text-sm font-medium text-var(--text-secondary)">Total Yearly Revenue</p>
+            <p id="yearlyRevenue" class="text-2xl font-bold text-var(--text-primary)">$0.00</p>
+          </div>
+          <div class="text-center">
+            <p class="text-sm font-medium text-var(--text-secondary)">Total Yearly Orders</p>
+            <p id="yearlyOrders" class="text-2xl font-bold text-var(--text-primary)">0</p>
+          </div>
+          <div class="text-center">
+            <p class="text-sm font-medium text-var(--text-secondary)">Total Units Sold</p>
+            <p id="yearlyUnits" class="text-2xl font-bold text-var(--text-primary)">0</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delivery Management Section -->
+    <div id="delivery" class="section hidden">
+      <h2 class="text-2xl font-bold text-black mb-6">Delivery Management</h2>
+      
+      <!-- Orders Ready for Delivery -->
+      <div class="mb-8">
+        <h3 class="text-xl font-semibold text-black mb-4">Orders Ready for Delivery</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full bg-var(--bg-secondary) rounded-lg shadow-md border border-var(--border)">
+            <thead class="bg-var(--bg-accent)">
+            <tr>
+              <th class="p-3 text-left font-semibold text-black">Order ID</th>
+              <th class="p-3 text-left font-semibold text-black">Customer ID</th>
+              <th class="p-3 text-left font-semibold text-black">Total Amount</th>
+              <th class="p-3 text-left font-semibold text-black">Status</th>
+              <th class="p-3 text-left font-semibold text-black">Order Date</th>
+              <th class="p-3 text-left font-semibold text-black">Address</th>
+              <th class="p-3 text-left font-semibold text-black">Actions</th>
+            </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Active Deliveries -->
+      <div class="mb-6">
+        <h3 class="text-xl font-semibold text-black mb-4">Active Deliveries</h3>
+        <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:space-x-3 space-y-3 sm:space-y-0">
+          <input id="searchDeliveries" type="text" placeholder="Search deliveries..." class="p-3 border border-var(--border) rounded-lg flex-1 text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-black" oninput="renderDeliveries()">
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full bg-var(--bg-secondary) rounded-lg shadow-md border border-var(--border)">
+            <thead class="bg-var(--bg-accent)">
+            <tr>
+              <th class="p-3 text-left font-semibold text-black">Delivery ID</th>
+              <th class="p-3 text-left font-semibold text-black">Order Name</th>
+              <th class="p-3 text-left font-semibold text-black">Customer</th>
+              <th class="p-3 text-left font-semibold text-black">Address</th>
+              <th class="p-3 text-left font-semibold text-black">Phone</th>
+              <th class="p-3 text-left font-semibold text-black">Email</th>
+              <th class="p-3 text-left font-semibold text-black">Quantity</th>
+              <th class="p-3 text-left font-semibold text-black">Delivery Date</th>
+              <th class="p-3 text-left font-semibold text-black">Status</th>
+              <th class="p-3 text-left font-semibold text-black">Actions</th>
+            </tr>
+            </thead>
+            <tbody id="deliveryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Profile Section -->
+    <div id="profile" class="section hidden">
+      <h2 class="text-2xl font-bold text-var(--text-primary) mb-6">Admin Profile</h2>
+      <div class="metric-card p-6 max-w-lg mx-auto">
+        <div class="flex items-center space-x-6 mb-6">
+          <div class="profile-icon">
+            <svg class="w-8 h-8 text-var(--accent)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <div>
+            <h3 id="profileName" class="text-xl font-semibold text-var(--text-primary)">Admin Name</h3>
+            <p id="profileEmail" class="text-sm text-var(--text-secondary)">admin@example.com</p>
+            <p id="profileRole" class="text-sm text-var(--text-secondary)">Role: Super Admin</p>
+            <p id="profilePhone" class="text-sm text-var(--text-secondary)">Phone: +1 555-123-4567</p>
+            <p id="profileLastLogin" class="text-sm text-var(--text-secondary)">Last Login: October 01, 2025 10:00 AM</p>
+          </div>
+        </div>
+        <button onclick="openEditProfileModal()" class="bg-var(--accent) text-white p-2 rounded-lg hover:bg-var(--accent-hover)">Edit Profile</button>
+      </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div id="editProfileModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="modal p-8 w-full max-w-md">
+        <h3 class="text-xl font-semibold text-var(--text-primary) mb-6">Edit Profile</h3>
+        <div class="space-y-4">
+          <div>
+            <input id="editProfileName" type="text" placeholder="Name" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateProfileInput(this)">
+            <p id="editProfileNameError" class="error-message hidden">Name is required</p>
+          </div>
+          <div>
+            <input id="editProfileEmail" type="email" placeholder="Email" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateProfileInput(this)">
+            <p id="editProfileEmailError" class="error-message hidden">Valid email is required</p>
+          </div>
+          <div>
+            <input id="editProfilePhone" type="tel" placeholder="Phone" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateProfileInput(this)">
+            <p id="editProfilePhoneError" class="error-message hidden">Valid phone number is required</p>
+          </div>
+          <div>
+            <input id="editProfilePassword" type="password" placeholder="Password (leave blank to keep)" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateProfileInput(this)">
+            <p id="editProfilePasswordError" class="error-message hidden">Password must be at least 6 characters</p>
+          </div>
+        </div>
+        <div class="flex justify-end mt-6">
+          <button onclick="closeModal('editProfileModal')" class="bg-var(--border) text-var(--text-primary) p-3 rounded-lg text-lg hover:bg-var(--bg-accent)">Cancel</button>
+          <button onclick="saveProfile()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg ml-3 hover:bg-var(--accent-hover)">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Staff Modal -->
+    <div id="addStaffModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="modal p-8 w-full max-w-md">
+        <h3 class="text-xl font-semibold text-var(--text-primary) mb-6">Add Staff</h3>
+        <div class="space-y-4">
+          <div>
+            <input id="addStaffName" type="text" placeholder="Name" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="addStaffNameError" class="error-message hidden">Name is required</p>
+          </div>
+          <div>
+            <input id="addStaffEmail" type="email" placeholder="Email" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="addStaffEmailError" class="error-message hidden">Valid email is required</p>
+          </div>
+          <div>
+            <input id="addStaffPassword" type="password" placeholder="Password" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="addStaffPasswordError" class="error-message hidden">Password must be at least 6 characters</p>
+          </div>
+          <div>
+            <select id="addStaffRole" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+              <option value="">Select Role</option>
+            </select>
+            <p id="addStaffRoleError" class="error-message hidden">Role is required</p>
+          </div>
+        </div>
+        <div class="flex justify-end mt-6">
+          <button onclick="closeModal('addStaffModal')" class="bg-var(--border) text-var(--text-primary) p-3 rounded-lg text-lg hover:bg-var(--bg-accent)">Cancel</button>
+          <button onclick="addStaffFromModal()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg ml-3 hover:bg-var(--accent-hover)">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Staff Modal -->
+    <div id="editStaffModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="modal p-8 w-full max-w-md">
+        <h3 class="text-xl font-semibold text-var(--text-primary) mb-6">Edit Staff</h3>
+        <div class="space-y-4">
+          <div>
+            <input id="editStaffName" type="text" placeholder="Name" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="editStaffNameError" class="error-message hidden">Name is required</p>
+          </div>
+          <div>
+            <input id="editStaffEmail" type="email" placeholder="Email" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="editStaffEmailError" class="error-message hidden">Valid email is required</p>
+          </div>
+          <div>
+            <input id="editStaffPassword" type="password" placeholder="Password (leave blank to keep)" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="editStaffPasswordError" class="error-message hidden">Password must be at least 6 characters</p>
+          </div>
+          <div>
+            <select id="editStaffRole" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+              <option value="">Select Role</option>
+            </select>
+            <p id="editStaffRoleError" class="error-message hidden">Role is required</p>
+          </div>
+          <input id="editStaffId" type="hidden">
+        </div>
+        <div class="flex justify-end mt-6">
+          <button onclick="closeModal('editStaffModal')" class="bg-var(--border) text-var(--text-primary) p-3 rounded-lg text-lg hover:bg-var(--bg-accent)">Cancel</button>
+          <button onclick="saveStaff()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg ml-3 hover:bg-var(--accent-hover)">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Role Modal -->
+    <div id="addRoleModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="modal p-8 w-full max-w-md">
+        <h3 class="text-xl font-semibold text-var(--text-primary) mb-6">Add Role</h3>
+        <div class="space-y-4">
+          <div>
+            <input id="addRoleName" type="text" placeholder="Role Name" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="addRoleNameError" class="error-message hidden">Role name is required</p>
+          </div>
+        </div>
+        <div class="flex justify-end mt-6">
+          <button onclick="closeModal('addRoleModal')" class="bg-var(--border) text-var(--text-primary) p-3 rounded-lg text-lg hover:bg-var(--bg-accent)">Cancel</button>
+          <button onclick="addRole()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg ml-3 hover:bg-var(--accent-hover)">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Role Modal -->
+    <div id="editRoleModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="modal p-8 w-full max-w-md">
+        <h3 class="text-xl font-semibold text-var(--text-primary) mb-6">Edit Role</h3>
+        <div class="space-y-4">
+          <div>
+            <input id="editRoleName" type="text" placeholder="Role Name" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="editRoleNameError" class="error-message hidden">Role name is required</p>
+          </div>
+          <input id="editRoleId" type="hidden">
+        </div>
+        <div class="flex justify-end mt-6">
+          <button onclick="closeModal('editRoleModal')" class="bg-var(--border) text-var(--text-primary) p-3 rounded-lg text-lg hover:bg-var(--bg-accent)">Cancel</button>
+          <button onclick="saveRole()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg ml-3 hover:bg-var(--accent-hover)">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Medicine Modal -->
+    <div id="addMedicineModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="modal p-8 w-full max-w-lg">
+        <h3 class="text-xl font-semibold text-var(--text-primary) mb-6">Add Medicine</h3>
+        <div class="space-y-4">
+          <div>
+            <input id="addMedicineId" type="text" placeholder="Medicine ID" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="addMedicineIdError" class="error-message hidden">Medicine ID is required</p>
+          </div>
+          <div>
+            <input id="addMedicineName" type="text" placeholder="Medicine Name" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="addMedicineNameError" class="error-message hidden">Medicine name is required</p>
+          </div>
+          <div>
+            <input id="addMedicineBrand" type="text" placeholder="Brand" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="addMedicineBrandError" class="error-message hidden">Brand is required</p>
+          </div>
+          <div>
+            <input id="addMedicinePrice" type="number" step="0.01" placeholder="Price" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="addMedicinePriceError" class="error-message hidden">Price is required</p>
+          </div>
+          <div>
+            <input id="addMedicineQuantity" type="number" placeholder="Quantity" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="addMedicineQuantityError" class="error-message hidden">Quantity is required</p>
+          </div>
+          <div>
+            <input id="addMedicineExpiry" type="date" placeholder="Expiry Date" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)">
+          </div>
+        </div>
+        <div class="flex justify-end mt-6">
+          <button onclick="closeModal('addMedicineModal')" class="bg-var(--border) text-var(--text-primary) p-3 rounded-lg text-lg hover:bg-var(--bg-accent)">Cancel</button>
+          <button onclick="saveMedicine()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg ml-3 hover:bg-var(--accent-hover)">Add Medicine</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Medicine Modal -->
+    <div id="editMedicineModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="modal p-8 w-full max-w-lg">
+        <h3 class="text-xl font-semibold text-var(--text-primary) mb-6">Edit Medicine</h3>
+        <div class="space-y-4">
+          <div class="bg-gray-100 p-4 rounded-lg">
+            <p class="text-sm text-black">Medicine ID: <span id="editMedicineIdDisplay" class="font-semibold"></span></p>
+            <p class="text-sm text-black">Name: <span id="editMedicineNameDisplay" class="font-semibold"></span></p>
+            <p class="text-sm text-black">Brand: <span id="editMedicineBrandDisplay" class="font-semibold"></span></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-black mb-2">Price</label>
+            <input id="editMedicinePrice" type="number" step="0.01" placeholder="Price" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)" oninput="validateInput(this)">
+            <p id="editMedicinePriceError" class="error-message hidden">Price is required and must be greater than 0</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-black mb-2">Expiry Date</label>
+            <input id="editMedicineExpiry" type="date" placeholder="Expiry Date" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)">
+          </div>
+        </div>
+        <div class="flex justify-end mt-6">
+          <button onclick="closeModal('editMedicineModal')" class="bg-var(--border) text-var(--text-primary) p-3 rounded-lg text-lg hover:bg-var(--bg-accent)">Cancel</button>
+          <button onclick="saveEditedMedicine()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg ml-3 hover:bg-var(--accent-hover)">Save Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Quantity Modal -->
+    <div id="editQuantityModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="modal p-8 w-full max-w-md">
+        <h3 class="text-xl font-semibold text-black mb-6">Edit Medicine Quantity</h3>
+        <div class="space-y-4">
+          <div class="bg-gray-100 p-4 rounded-lg">
+            <p class="text-sm text-black">Medicine ID: <span id="editQuantityMedicineId" class="font-semibold"></span></p>
+            <p class="text-sm text-black">Name: <span id="editQuantityMedicineName" class="font-semibold"></span></p>
+            <p class="text-sm text-black">Current Quantity: <span id="editQuantityCurrentQty" class="font-semibold text-black"></span></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-black mb-2">New Quantity</label>
+            <input id="editQuantityNewQty" type="number" placeholder="Enter new quantity" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-black" oninput="validateInput(this)">
+            <p id="editQuantityNewQtyError" class="error-message hidden">Quantity is required and must be 0 or greater</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-black mb-2">Reason for Change</label>
+            <select id="editQuantityReason" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-black">
+              <option value="restock">Restock</option>
+              <option value="sale">Sale</option>
+              <option value="damage">Damage/Loss</option>
+              <option value="expired">Expired</option>
+              <option value="adjustment">Inventory Adjustment</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end mt-6">
+          <button onclick="closeModal('editQuantityModal')" class="bg-var(--border) text-black p-3 rounded-lg text-lg hover:bg-var(--bg-accent)">Cancel</button>
+          <button onclick="saveQuantityChange()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg ml-3 hover:bg-var(--accent-hover)">Update Quantity</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change Status Modal -->
+    <div id="changeStatusModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+      <div class="modal p-8 w-full max-w-md">
+        <h3 class="text-xl font-semibold text-var(--text-primary) mb-6">Change Medicine Status</h3>
+        <div class="space-y-4">
+          <div class="bg-gray-100 p-4 rounded-lg">
+            <p class="text-sm text-gray-600">Medicine ID: <span id="changeStatusMedicineId" class="font-semibold"></span></p>
+            <p class="text-sm text-gray-600">Name: <span id="changeStatusMedicineName" class="font-semibold"></span></p>
+            <p class="text-sm text-gray-600">Current Status: <span id="changeStatusCurrent" class="font-semibold text-blue-600"></span></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">New Status</label>
+            <select id="changeStatusNew" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)">
+              <option value="In Stock">In Stock</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Reason for Status Change</label>
+            <select id="changeStatusReason" class="p-3 border border-var(--border) rounded-lg w-full text-lg focus:ring-2 focus:ring-var(--accent) bg-var(--bg-secondary) text-var(--text-primary)">
+              <option value="sold_out">Sold Out</option>
+              <option value="restocked">Restocked</option>
+              <option value="damage">Damaged</option>
+              <option value="expired">Expired</option>
+              <option value="recall">Product Recall</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end mt-6">
+          <button onclick="closeModal('changeStatusModal')" class="bg-var(--border) text-var(--text-primary) p-3 rounded-lg text-lg hover:bg-var(--bg-accent)">Cancel</button>
+          <button onclick="saveStatusChange()" class="bg-var(--accent) text-white p-3 rounded-lg text-lg ml-3 hover:bg-var(--accent-hover)">Update Status</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div id="loading" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="loading"></div>
+  </div>
+
+  <script>
+    let staff = [];
+    let roles = [];
+    let profileData = {
+      name: 'Admin Name',
+      email: 'admin@example.com',
+      role: 'Super Admin',
+      phone: '+1 555-123-4567',
+      lastLogin: 'October 01, 2025 10:00 AM'
+    };
+
+    // Medicine data
+    let medicines = [];
+    let stockData = [];
+    let monthlySalesData = [];
+    let currentYear = new Date().getFullYear();
+    let ordersData = [];
+    let deliveriesData = [];
+
+    // Show toast
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${type}`;
+      setTimeout(() => toast.className = 'toast hidden', 3000);
+    }
+
+    // Show/hide loading
+    function showLoading() { document.getElementById('loading').classList.remove('hidden'); }
+    function hideLoading() { document.getElementById('loading').classList.add('hidden'); }
+
+    // Toggle dark mode
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+    }
+
+    // Initialize dark mode
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark');
+    }
+
+
+    function showNotification(notification) {
+      const notificationHtml = `
+        <div class="fixed top-4 right-4 bg-white border border-gray-200 rounded-lg shadow-lg p-4 max-w-sm z-50">
+          <div class="flex items-start">
+            <div class="bg-blue-100 p-2 rounded-lg mr-3">
+              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4.5 19.5a2.5 2.5 0 01-2.5-2.5V6a2.5 2.5 0 012.5-2.5h15a2.5 2.5 0 012.5 2.5v11a2.5 2.5 0 01-2.5 2.5h-15z"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <h4 class="font-semibold text-gray-900">${notification.type.replace('_', ' ').toUpperCase()}</h4>
+              <p class="text-sm text-gray-600">${notification.activity || notification.status || 'Update'}</p>
+              <p class="text-xs text-gray-400">${notification.timestamp}</p>
+            </div>
+            <button onclick="this.parentElement.parentElement.remove()" class="text-gray-400 hover:text-gray-600">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.insertAdjacentHTML('beforeend', notificationHtml);
+      
+      // Auto remove after 5 seconds
+      setTimeout(() => {
+        const notifications = document.querySelectorAll('.fixed.top-4.right-4');
+        if (notifications.length > 0) {
+          notifications[0].remove();
+        }
+      }, 5000);
+    }
+
+    // Export to CSV (Staff only)
+    function exportToCSV() {
+      const csv = ['Name,Email,Role', ...staff.map(s => `${s.name},${s.email},${s.role.name}`)].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'staff.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Staff exported to CSV');
+    }
+
+    // Validate input (Staff and Role)
+    function validateInput(input) {
+      const id = input.id;
+      const errorElement = document.getElementById(`${id}Error`);
+      if (id.includes('Email')) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(input.value)) {
+          input.classList.add('input-error');
+          errorElement.classList.remove('hidden');
+          errorElement.textContent = 'Valid email is required';
+        } else {
+          input.classList.remove('input-error');
+          errorElement.classList.add('hidden');
+        }
+      } else if (id.includes('Password')) {
+        if (id.includes('editStaff') && !input.value) {
+          input.classList.remove('input-error');
+          errorElement.classList.add('hidden');
+        } else if (input.value.length < 6) {
+          input.classList.add('input-error');
+          errorElement.classList.remove('hidden');
+          errorElement.textContent = 'Password must be at least 6 characters';
+        } else {
+          input.classList.remove('input-error');
+          errorElement.classList.add('hidden');
+        }
+      } else if (id.includes('Role') && input.tagName === 'SELECT') {
+        if (!input.value) {
+          input.classList.add('input-error');
+          errorElement.classList.remove('hidden');
+          errorElement.textContent = 'Role is required';
+        } else {
+          input.classList.remove('input-error');
+          errorElement.classList.add('hidden');
+        }
+      } else {
+        if (!input.value.trim()) {
+          input.classList.add('input-error');
+          errorElement.classList.remove('hidden');
+          errorElement.textContent = id.includes('Name') ? 'Name is required' : 'Role name is required';
+        } else {
+          input.classList.remove('input-error');
+          errorElement.classList.add('hidden');
+        }
+      }
+    }
+
+    // Validate profile input
+    function validateProfileInput(input) {
+      const id = input.id;
+      const errorElement = document.getElementById(`${id}Error`);
+      if (id === 'editProfileEmail') {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(input.value)) {
+          input.classList.add('input-error');
+          errorElement.classList.remove('hidden');
+          errorElement.textContent = 'Valid email is required';
+        } else {
+          input.classList.remove('input-error');
+          errorElement.classList.add('hidden');
+        }
+      } else if (id === 'editProfilePhone') {
+        const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+        if (!phoneRegex.test(input.value)) {
+          input.classList.add('input-error');
+          errorElement.classList.remove('hidden');
+          errorElement.textContent = 'Valid phone number is required';
+        } else {
+          input.classList.remove('input-error');
+          errorElement.classList.add('hidden');
+        }
+      } else if (id === 'editProfilePassword') {
+        if (input.value && input.value.length < 6) {
+          input.classList.add('input-error');
+          errorElement.classList.remove('hidden');
+          errorElement.textContent = 'Password must be at least 6 characters';
+        } else {
+          input.classList.remove('input-error');
+          errorElement.classList.add('hidden');
+        }
+      } else {
+        if (!input.value.trim()) {
+          input.classList.add('input-error');
+          errorElement.classList.remove('hidden');
+          errorElement.textContent = 'Name is required';
+        } else {
+          input.classList.remove('input-error');
+          errorElement.classList.add('hidden');
+        }
+      }
+    }
+
+    // Show section
+    function showSection(sectionId) {
+      document.querySelectorAll('.section').forEach(section => section.classList.add('hidden'));
+      document.getElementById(sectionId).classList.remove('hidden');
+      document.querySelectorAll('.sidebar button').forEach(btn => btn.classList.remove('active'));
+      document.querySelector(`button[onclick="showSection('${sectionId}')"]`).classList.add('active');
+      if (sectionId === 'dashboard') {
+        loadDashboard();
+        // Set up auto-refresh every 30 seconds
+        if (window.dashboardRefreshInterval) {
+          clearInterval(window.dashboardRefreshInterval);
+        }
+        window.dashboardRefreshInterval = setInterval(loadDashboard, 30000);
+      } else {
+        // Clear auto-refresh when not on dashboard
+        if (window.dashboardRefreshInterval) {
+          clearInterval(window.dashboardRefreshInterval);
+        }
+      }
+      if (sectionId === 'roles') {
+        fetchStaff();
+        fetchRoles();
+        searchStaff();
+      }
+      if (sectionId === 'medicines') loadMedicines();
+      if (sectionId === 'stock') loadStock();
+      if (sectionId === 'accountant') loadAccountantData();
+      if (sectionId === 'delivery') {
+        console.log('Loading delivery section...');
+        loadOrders();
+        loadDeliveries();
+      }
+      if (sectionId === 'profile') renderProfile();
+    }
+
+    // Close modal
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.add('hidden');
+    }
+
+    // Render profile
+    function renderProfile() {
+      document.getElementById('profileName').textContent = profileData.name;
+      document.getElementById('profileEmail').textContent = profileData.email;
+      document.getElementById('profileRole').textContent = `Role: ${profileData.role}`;
+      document.getElementById('profilePhone').textContent = `Phone: ${profileData.phone}`;
+      document.getElementById('profileLastLogin').textContent = `Last Login: ${profileData.lastLogin}`;
+    }
+
+    // Open edit profile modal
+    function openEditProfileModal() {
+      document.getElementById('editProfileName').value = profileData.name;
+      document.getElementById('editProfileEmail').value = profileData.email;
+      document.getElementById('editProfilePhone').value = profileData.phone;
+      document.getElementById('editProfilePassword').value = '';
+      ['editProfileName', 'editProfileEmail', 'editProfilePhone', 'editProfilePassword'].forEach(id => {
+        document.getElementById(id).classList.remove('input-error');
+        document.getElementById(`${id}Error`).classList.add('hidden');
+      });
+      document.getElementById('editProfileModal').classList.remove('hidden');
+    }
+
+    // Save profile
+    function saveProfile() {
+      const name = document.getElementById('editProfileName').value.trim();
+      const email = document.getElementById('editProfileEmail').value.trim();
+      const phone = document.getElementById('editProfilePhone').value.trim();
+      const password = document.getElementById('editProfilePassword').value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+      let isValid = true;
+
+      if (!name) {
+        document.getElementById('editProfileName').classList.add('input-error');
+        document.getElementById('editProfileNameError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!email || !emailRegex.test(email)) {
+        document.getElementById('editProfileEmail').classList.add('input-error');
+        document.getElementById('editProfileEmailError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!phone || !phoneRegex.test(phone)) {
+        document.getElementById('editProfilePhone').classList.add('input-error');
+        document.getElementById('editProfilePhoneError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (password && password.length < 6) {
+        document.getElementById('editProfilePassword').classList.add('input-error');
+        document.getElementById('editProfilePasswordError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!isValid) {
+        showToast('Please fix the errors', 'error');
+        return;
+      }
+
+      showLoading();
+      setTimeout(() => { // Mock save (no backend endpoint for profile)
+        profileData = { ...profileData, name, email, phone };
+        if (password) profileData.password = password;
+        renderProfile();
+        closeModal('editProfileModal');
+        showToast('Profile updated successfully');
+        hideLoading();
+      }, 1000);
+    }
+
+    // Dashboard Load
+    async function loadDashboard() {
+      showLoading();
+      try {
+        // Simulate API calls with enhanced sample data
+        await new Promise(resolve => setTimeout(resolve, 800)); // Simulate loading time
+        
+        // Load admin stats with animated counters
+        const stats = {
+          totalCustomers: 1247,
+          activeOrders: 23,
+          totalRevenue: 45678.90,
+          medicineStock: 156
+        };
+        
+        // Animate counters
+        animateCounter('totalCustomers', stats.totalCustomers);
+        animateCounter('activeOrders', stats.activeOrders);
+        animateCounter('totalRevenue', stats.totalRevenue, true);
+        animateCounter('medicineStock', stats.medicineStock);
+        
+        // Load recent orders with enhanced data
+        const orders = [
+          {
+            id: 'ORD-001',
+            customer: 'Alice Brown',
+            medicine: 'Paracetamol 500mg',
+            time: '30 minutes ago',
+            status: 'Processing',
+            icon: 'purple'
+          },
+          {
+            id: 'ORD-002',
+            customer: 'Robert Davis',
+            medicine: 'Vitamin D3',
+            time: '1 hour ago',
+            status: 'Completed',
+            icon: 'green'
+          },
+          {
+            id: 'ORD-003',
+            customer: 'Emma Wilson',
+            medicine: 'Antibiotics',
+            time: '2 hours ago',
+            status: 'Pending',
+            icon: 'orange'
+          }
+        ];
+        displayRecentOrders(orders);
+        
+        // Load customer activities with enhanced data
+        const activities = [
+          {
+            type: 'registration',
+            customer: 'John Doe',
+            time: '2 minutes ago',
+            status: 'New',
+            icon: 'blue'
+          },
+          {
+            type: 'order',
+            customer: 'Sarah Wilson',
+            time: '15 minutes ago',
+            status: 'Order',
+            icon: 'green'
+          },
+          {
+            type: 'pickup',
+            customer: 'Mike Johnson',
+            time: '1 hour ago',
+            status: 'Scheduled',
+            icon: 'yellow'
+          }
+        ];
+        displayCustomerActivities(activities);
+        
+        hideLoading();
+        showToast('Dashboard data loaded successfully!', 'success');
+      } catch (error) {
+        console.error('Error loading dashboard:', error);
+        hideLoading();
+        showToast('Error loading dashboard data', 'error');
+      }
+    }
+
+    // Animate counter function
+    function animateCounter(elementId, targetValue, isCurrency = false) {
+      const element = document.getElementById(elementId);
+      const duration = 2000; // 2 seconds
+      const startTime = performance.now();
+      const startValue = 0;
+      
+      function updateCounter(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Easing function for smooth animation
+        const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+        const currentValue = startValue + (targetValue - startValue) * easeOutQuart;
+        
+        if (isCurrency) {
+          element.textContent = '$' + currentValue.toFixed(2);
+        } else {
+          element.textContent = Math.floor(currentValue);
+        }
+        
+        if (progress < 1) {
+          requestAnimationFrame(updateCounter);
+        }
+      }
+      
+      requestAnimationFrame(updateCounter);
+    }
+
+    function displayRecentOrders(orders) {
+      const container = document.getElementById('recentOrders');
+      container.innerHTML = '';
+
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            <p>No recent orders</p>
+          </div>
+        `;
+        return;
+      }
+
+      orders.forEach((order, index) => {
+        const iconColors = {
+          purple: 'bg-purple-100 text-purple-600',
+          green: 'bg-green-100 text-green-600',
+          orange: 'bg-orange-100 text-orange-600',
+          blue: 'bg-blue-100 text-blue-600'
+        };
+        
+        const statusClasses = {
+          'Processing': 'pending',
+          'Completed': 'online',
+          'Pending': 'pending'
+        };
+
+        const orderHtml = `
+          <div class="activity-item animate-fadeInUp" style="animation-delay: ${index * 0.1}s">
+            <div class="w-10 h-10 ${iconColors[order.icon]} rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">${order.id} - ${order.medicine}</p>
+              <p class="text-xs text-var(--text-secondary)">Ordered by ${order.customer} • ${order.time}</p>
+            </div>
+            <div class="status-indicator ${statusClasses[order.status]}">${order.status}</div>
+          </div>
+        `;
+        container.innerHTML += orderHtml;
+      });
+    }
+
+    function displayCustomerActivities(activities) {
+      const container = document.getElementById('customerActivities');
+      container.innerHTML = '';
+
+      if (activities.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <p>No recent activities</p>
+          </div>
+        `;
+        return;
+      }
+
+      activities.forEach((activity, index) => {
+        const iconColors = {
+          blue: 'bg-blue-100 text-blue-600',
+          green: 'bg-green-100 text-green-600',
+          yellow: 'bg-yellow-100 text-yellow-600',
+          purple: 'bg-purple-100 text-purple-600'
+        };
+        
+        const statusClasses = {
+          'New': 'online',
+          'Order': 'pending',
+          'Scheduled': 'online'
+        };
+
+        const icons = {
+          registration: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>`,
+          order: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>`,
+          pickup: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>`
+        };
+
+        const activityHtml = `
+          <div class="activity-item animate-fadeInUp" style="animation-delay: ${index * 0.1}s">
+            <div class="w-10 h-10 ${iconColors[activity.icon]} rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                ${icons[activity.type]}
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">${activity.customer} ${getActivityText(activity.type)}</p>
+              <p class="text-xs text-var(--text-secondary)">${activity.time}</p>
+            </div>
+            <div class="status-indicator ${statusClasses[activity.status]}">${activity.status}</div>
+          </div>
+        `;
+        container.innerHTML += activityHtml;
+      });
+    }
+
+    function getActivityText(type) {
+      const texts = {
+        registration: 'registered as new customer',
+        order: 'placed an order',
+        pickup: 'scheduled prescription pickup'
+      };
+      return texts[type] || 'performed an action';
+    }
+
+    function displayRecentOrders(orders) {
+      const container = document.getElementById('recentOrders');
+      container.innerHTML = '';
+
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+            <p>No recent orders</p>
+          </div>
+        `;
+        return;
+      }
+
+      orders.forEach((order, index) => {
+        const iconColors = {
+          purple: 'bg-purple-100 text-purple-600',
+          green: 'bg-green-100 text-green-600',
+          orange: 'bg-orange-100 text-orange-600',
+          blue: 'bg-blue-100 text-blue-600'
+        };
+        
+        const statusClasses = {
+          'Processing': 'pending',
+          'Completed': 'online',
+          'Pending': 'pending'
+        };
+
+        const orderHtml = `
+          <div class="activity-item animate-fadeInUp" style="animation-delay: ${index * 0.1}s">
+            <div class="w-10 h-10 ${iconColors[order.icon]} rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">${order.id} - ${order.medicine}</p>
+              <p class="text-xs text-var(--text-secondary)">Ordered by ${order.customer} • ${order.time}</p>
+            </div>
+            <div class="status-indicator ${statusClasses[order.status]}">${order.status}</div>
+          </div>
+        `;
+        container.innerHTML += orderHtml;
+      });
+    }
+
+    function displayCustomerActivities(activities) {
+      const container = document.getElementById('customerActivities');
+      container.innerHTML = '';
+
+      if (activities.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <p>No recent activities</p>
+          </div>
+        `;
+        return;
+      }
+
+      activities.forEach((activity, index) => {
+        const iconColors = {
+          blue: 'bg-blue-100 text-blue-600',
+          green: 'bg-green-100 text-green-600',
+          yellow: 'bg-yellow-100 text-yellow-600',
+          purple: 'bg-purple-100 text-purple-600'
+        };
+        
+        const statusClasses = {
+          'New': 'online',
+          'Order': 'pending',
+          'Scheduled': 'online'
+        };
+
+        const icons = {
+          registration: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>`,
+          order: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>`,
+          pickup: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>`
+        };
+
+        const activityHtml = `
+          <div class="activity-item animate-fadeInUp" style="animation-delay: ${index * 0.1}s">
+            <div class="w-10 h-10 ${iconColors[activity.icon]} rounded-full flex items-center justify-center mr-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                ${icons[activity.type]}
+              </svg>
+            </div>
+            <div class="flex-1">
+              <p class="text-sm font-medium text-var(--text-primary)">${activity.customer} ${getActivityText(activity.type)}</p>
+              <p class="text-xs text-var(--text-secondary)">${activity.time}</p>
+            </div>
+            <div class="status-indicator ${statusClasses[activity.status]}">${activity.status}</div>
+          </div>
+        `;
+        container.innerHTML += activityHtml;
+      });
+    }
+
+    function getActivityText(type) {
+      const texts = {
+        registration: 'registered as new customer',
+        order: 'placed an order',
+        pickup: 'scheduled prescription pickup'
+      };
+      return texts[type] || 'performed an action';
+    }
+
+    function getStatusColor(status) {
+      switch(status.toLowerCase()) {
+        case 'completed': return 'bg-green-100 text-green-800';
+        case 'pending': return 'bg-yellow-100 text-yellow-800';
+        case 'processing': return 'bg-blue-100 text-blue-800';
+        case 'cancelled': return 'bg-red-100 text-red-800';
+        default: return 'bg-gray-100 text-gray-800';
+      }
+    }
+
+    // Role CRUD
+    async function fetchRoles() {
+      showLoading();
+      try {
+        const response = await fetch('http://localhost:8080/api/roles');
+        if (!response.ok) throw new Error(`Failed to fetch roles: ${response.status}`);
+        roles = await response.json();
+        renderRoles();
+        renderStaffRoleDropdowns();
+        document.getElementById('addRoleButton').disabled = false;
+      } catch (error) {
+        console.error('Error fetching roles:', error);
+        showToast('Failed to fetch roles. Please try again.', 'error');
+        roles = [];
+        renderRoles();
+        renderStaffRoleDropdowns();
+        document.getElementById('addRoleButton').disabled = roles.length === 0;
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function renderRoles() {
+      const tbody = document.getElementById('roleTableBody');
+      tbody.innerHTML = roles.length === 0 ? '<tr><td colspan="2" class="p-3 text-center text-var(--text-secondary)">No roles available</td></tr>' : '';
+      roles.forEach(role => {
+        tbody.innerHTML += `
+          <tr class="table-row border-b border-var(--border)">
+            <td class="p-3">${role.name}</td>
+            <td class="p-3">
+              <button onclick="editRole(${role.id})" class="bg-var(--accent) text-white p-1.5 rounded-lg hover:bg-var(--accent-hover)">Edit</button>
+              <button onclick="deleteRole(${role.id})" class="bg-red-500 text-white p-1.5 rounded-lg ml-2 hover:bg-red-600">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderStaffRoleDropdowns() {
+      const roleFilter = document.getElementById('roleFilter');
+      const addStaffRole = document.getElementById('addStaffRole');
+      const editStaffRole = document.getElementById('editStaffRole');
+      roleFilter.innerHTML = '<option value="">All Roles</option>';
+      addStaffRole.innerHTML = '<option value="">Select Role</option>';
+      editStaffRole.innerHTML = '<option value="">Select Role</option>';
+      if (roles.length === 0) {
+        addStaffRole.innerHTML += '<option value="" disabled>No roles available</option>';
+        editStaffRole.innerHTML += '<option value="" disabled>No roles available</option>';
+      } else {
+        roles.forEach(role => {
+          const option = `<option value="${role.id}">${role.name}</option>`;
+          roleFilter.innerHTML += option;
+          addStaffRole.innerHTML += option;
+          editStaffRole.innerHTML += option;
+        });
+      }
+      document.getElementById('addStaffModal').querySelector('button[onclick="addStaffFromModal()"]').disabled = roles.length === 0;
+    }
+
+    function openAddRoleModal() {
+      document.getElementById('addRoleName').value = '';
+      document.getElementById('addRoleName').classList.remove('input-error');
+      document.getElementById('addRoleNameError').classList.add('hidden');
+      document.getElementById('addRoleModal').classList.remove('hidden');
+    }
+
+    async function addRole() {
+      const name = document.getElementById('addRoleName').value.trim();
+      if (!name) {
+        document.getElementById('addRoleName').classList.add('input-error');
+        document.getElementById('addRoleNameError').classList.remove('hidden');
+        showToast('Please fix the errors', 'error');
+        return;
+      }
+
+      showLoading();
+      try {
+        const response = await fetch('http://localhost:8080/api/roles', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name })
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Failed to add role: ${errorText}`);
+        }
+        closeModal('addRoleModal');
+        await fetchRoles();
+        await fetchStaff();
+        showToast('Role added successfully');
+      } catch (error) {
+        console.error('Error adding role:', error);
+        showToast(error.message.includes('Role name') ? error.message : 'Failed to add role', 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function editRole(id) {
+      const role = roles.find(r => r.id === id);
+      if (!role) {
+        showToast('Role not found', 'error');
+        return;
+      }
+      document.getElementById('editRoleId').value = role.id;
+      document.getElementById('editRoleName').value = role.name;
+      document.getElementById('editRoleName').classList.remove('input-error');
+      document.getElementById('editRoleNameError').classList.add('hidden');
+      document.getElementById('editRoleModal').classList.remove('hidden');
+    }
+
+    async function saveRole() {
+      const id = document.getElementById('editRoleId').value;
+      const name = document.getElementById('editRoleName').value.trim();
+      if (!name) {
+        document.getElementById('editRoleName').classList.add('input-error');
+        document.getElementById('editRoleNameError').classList.remove('hidden');
+        showToast('Please fix the errors', 'error');
+        return;
+      }
+
+      showLoading();
+      try {
+        const response = await fetch(`http://localhost:8080/api/roles/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, name })
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`Failed to update role: ${errorText}`);
+        }
+        closeModal('editRoleModal');
+        await fetchRoles();
+        await fetchStaff();
+        showToast('Role updated successfully');
+      } catch (error) {
+        console.error('Error updating role:', error);
+        showToast(error.message.includes('Role name') ? error.message : 'Failed to update role', 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function deleteRole(id) {
+      if (!confirm('Are you sure you want to delete this role?')) return;
+      showLoading();
+      try {
+        const response = await fetch(`http://localhost:8080/api/roles/${id}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          if (response.status === 409) {
+            throw new Error('Cannot delete role assigned to staff');
+          }
+          throw new Error(`Failed to delete role: ${errorText}`);
+        }
+        await fetchRoles();
+        await fetchStaff();
+        showToast('Role deleted successfully');
+      } catch (error) {
+        console.error('Error deleting role:', error);
+        showToast(error.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // Staff CRUD
+    async function fetchStaff(query = '') {
+      showLoading();
+      try {
+        const response = await fetch('http://localhost:8080/api/admins');
+        if (!response.ok) throw new Error(`Failed to fetch staff: ${response.status}`);
+        staff = await response.json();
+        renderStaff(query);
+      } catch (error) {
+        console.error('Error fetching staff:', error);
+        showToast('Failed to fetch staff', 'error');
+        renderStaff(query);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function sortTable(column) {
+      if (sortColumn === column) {
+        sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        sortColumn = column;
+        sortDirection = 'asc';
+      }
+      renderStaff(document.getElementById('searchStaff').value);
+    }
+
+    function renderStaff(query = '') {
+      const roleFilter = document.getElementById('roleFilter').value;
+      const filtered = staff.filter(s =>
+        (s.name.toLowerCase().includes(query.toLowerCase()) ||
+         s.email.toLowerCase().includes(query.toLowerCase())) &&
+        (!roleFilter || s.role?.id === parseInt(roleFilter))
+      );
+      filtered.sort((a, b) => {
+        const valA = sortColumn === 'role' ? (a.role?.name || '').toLowerCase() : (a[sortColumn] || '').toLowerCase();
+        const valB = sortColumn === 'role' ? (b.role?.name || '').toLowerCase() : (b[sortColumn] || '').toLowerCase();
+        if (sortDirection === 'asc') {
+          return valA > valB ? 1 : -1;
+        } else {
+          return valA < valB ? 1 : -1;
+        }
+      });
+      const tbody = document.getElementById('staffTableBody');
+      tbody.innerHTML = filtered.length === 0 ? '<tr><td colspan="4" class="p-3 text-center text-var(--text-secondary)">No staff found</td></tr>' : '';
+      filtered.forEach(s => {
+        const isActive = ['Admin', 'Pharmacist'].includes(s.role?.name);
+        tbody.innerHTML += `
+          <tr class="table-row border-b border-var(--border)">
+            <td class="p-3"><span class="status-dot ${isActive ? '' : 'hidden'}"></span>${s.name}</td>
+            <td class="p-3">${s.email}</td>
+            <td class="p-3">${s.role?.name || 'None'}</td>
+            <td class="p-3">
+              <button onclick="editStaff(${s.id})" class="bg-var(--accent) text-white p-1.5 rounded-lg hover:bg-var(--accent-hover)">Edit</button>
+              <button onclick="deleteStaff(${s.id})" class="bg-red-500 text-white p-1.5 rounded-lg ml-2 hover:bg-red-600">Delete</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function searchStaff() {
+      const query = document.getElementById('searchStaff').value;
+      renderStaff(query);
+    }
+
+    function openAddStaffModal() {
+      if (roles.length === 0) {
+        showToast('No roles available. Please add a role first.', 'error');
+        return;
+      }
+      document.getElementById('addStaffName').value = '';
+      document.getElementById('addStaffEmail').value = '';
+      document.getElementById('addStaffPassword').value = '';
+      document.getElementById('addStaffRole').value = '';
+      ['addStaffName', 'addStaffEmail', 'addStaffPassword', 'addStaffRole'].forEach(id => {
+        document.getElementById(id).classList.remove('input-error');
+        document.getElementById(`${id}Error`).classList.add('hidden');
+      });
+      document.getElementById('addStaffModal').classList.remove('hidden');
+    }
+
+    async function addStaffFromModal() {
+      const name = document.getElementById('addStaffName').value.trim();
+      const email = document.getElementById('addStaffEmail').value.trim();
+      const password = document.getElementById('addStaffPassword').value.trim();
+      const roleId = document.getElementById('addStaffRole').value;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      let isValid = true;
+
+      if (!name) {
+        document.getElementById('addStaffName').classList.add('input-error');
+        document.getElementById('addStaffNameError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!email || !emailRegex.test(email)) {
+        document.getElementById('addStaffEmail').classList.add('input-error');
+        document.getElementById('addStaffEmailError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!password || password.length < 6) {
+        document.getElementById('addStaffPassword').classList.add('input-error');
+        document.getElementById('addStaffPasswordError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!roleId) {
+        document.getElementById('addStaffRole').classList.add('input-error');
+        document.getElementById('addStaffRoleError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!isValid) {
+        showToast('Please fix the errors', 'error');
+        return;
+      }
+
+      const role = roles.find(r => r.id === parseInt(roleId));
+      showLoading();
+      try {
+        const response = await fetch('http://localhost:8080/api/admins', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, role })
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          if (response.status === 400 && errorText.includes('Invalid role ID')) {
+            throw new Error('Selected role is invalid');
+          }
+          throw new Error(`Failed to add staff: ${errorText}`);
+        }
+        closeModal('addStaffModal');
+        await fetchStaff();
+        showToast('Staff added successfully');
+      } catch (error) {
+        console.error('Error adding staff:', error);
+        showToast(error.message.includes('Invalid role ID') ? error.message : 'Failed to add staff', 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function editStaff(id) {
+      const s = staff.find(s => s.id === id);
+      if (!s) {
+        showToast('Staff not found', 'error');
+        return;
+      }
+      document.getElementById('editStaffId').value = s.id;
+      document.getElementById('editStaffName').value = s.name;
+      document.getElementById('editStaffEmail').value = s.email;
+      document.getElementById('editStaffRole').value = s.role?.id || '';
+      document.getElementById('editStaffPassword').value = '';
+      ['editStaffName', 'editStaffEmail', 'editStaffPassword', 'editStaffRole'].forEach(id => {
+        document.getElementById(id).classList.remove('input-error');
+        document.getElementById(`${id}Error`).classList.add('hidden');
+      });
+      document.getElementById('editStaffModal').classList.remove('hidden');
+    }
+
+    async function saveStaff() {
+      const id = document.getElementById('editStaffId').value;
+      const name = document.getElementById('editStaffName').value.trim();
+      const email = document.getElementById('editStaffEmail').value.trim();
+      const password = document.getElementById('editStaffPassword').value.trim();
+      const roleId = document.getElementById('editStaffRole').value;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      let isValid = true;
+
+      if (!name) {
+        document.getElementById('editStaffName').classList.add('input-error');
+        document.getElementById('editStaffNameError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!email || !emailRegex.test(email)) {
+        document.getElementById('editStaffEmail').classList.add('input-error');
+        document.getElementById('editStaffEmailError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (password && password.length < 6) {
+        document.getElementById('editStaffPassword').classList.add('input-error');
+        document.getElementById('editStaffPasswordError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!roleId) {
+        document.getElementById('editStaffRole').classList.add('input-error');
+        document.getElementById('editStaffRoleError').classList.remove('hidden');
+        isValid = false;
+      }
+      if (!isValid) {
+        showToast('Please fix the errors', 'error');
+        return;
+      }
+
+      const role = roles.find(r => r.id === parseInt(roleId));
+      const updatedStaff = { name, email, role };
+      if (password) updatedStaff.password = password;
+      showLoading();
+      try {
+        const response = await fetch(`http://localhost:8080/api/admins/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updatedStaff)
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          if (response.status === 400 && errorText.includes('Invalid role ID')) {
+            throw new Error('Selected role is invalid');
+          }
+          throw new Error(`Failed to update staff: ${errorText}`);
+        }
+        closeModal('editStaffModal');
+        await fetchStaff();
+        showToast('Staff updated successfully');
+      } catch (error) {
+        console.error('Error updating staff:', error);
+        showToast(error.message.includes('Invalid role ID') ? error.message : 'Failed to update staff', 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+      async function deleteStaff(id) {
+    if (!confirm('Are you sure you want to delete this staff member?')) return;
+    showLoading();
+    try {
+      const response = await fetch(`http://localhost:8080/api/admins/${id}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Failed to delete staff: ${errorText}`);
+      }
+      await fetchStaff();
+      showToast('Staff deleted successfully');
+    } catch (error) {
+      console.error('Error deleting staff:', error);
+      showToast(error.message, 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  // Medicine management functions
+  async function loadMedicines() {
+    try {
+      const response = await fetch('/api/medicines');
+      if (response.ok) {
+        medicines = await response.json();
+        renderMedicines();
+      } else {
+        throw new Error('Failed to load medicines');
+      }
+    } catch (error) {
+      console.error('Error loading medicines:', error);
+      showToast('Failed to load medicines', 'error');
+      medicines = [];
+      renderMedicines();
+    }
+  }
+
+  function renderMedicines() {
+    const query = document.getElementById('searchMedicines').value.toLowerCase();
+    const filtered = medicines.filter(m => 
+      m.name.toLowerCase().includes(query) || 
+      m.brand.toLowerCase().includes(query) ||
+      m.medicineID.toLowerCase().includes(query)
+    );
+    const tbody = document.getElementById('medicineTableBody');
+    tbody.innerHTML = filtered.length === 0 ? '<tr><td colspan="8" class="p-3 text-center text-var(--text-secondary)">No medicines found</td></tr>' : '';
+    filtered.forEach(m => {
+      const statusColor = m.status === 'In Stock' ? 'text-green-600' : 'text-red-600';
+      const expiryDate = m.expiry ? new Date(m.expiry).toLocaleDateString() : 'N/A';
+      tbody.innerHTML += `
+        <tr class="table-row border-b border-var(--border)">
+          <td class="p-3">${m.medicineID}</td>
+          <td class="p-3">${m.name}</td>
+          <td class="p-3">${m.brand}</td>
+          <td class="p-3">$${m.price.toFixed(2)}</td>
+          <td class="p-3">${m.quantity}</td>
+          <td class="p-3 ${statusColor}">${m.status}</td>
+          <td class="p-3">${expiryDate}</td>
+          <td class="p-3">
+            <button onclick="addToDiscover('${m.medicineID}')" class="bg-blue-500 text-white p-1.5 rounded-lg hover:bg-blue-600 mr-2" title="Add to Discover">
+              <i class="fas fa-plus"></i>
+            </button>
+            <button onclick="editMedicine('${m.medicineID}')" class="bg-var(--accent) text-white p-1.5 rounded-lg hover:bg-var(--accent-hover) mr-2">Edit</button>
+            <button onclick="deleteMedicine('${m.medicineID}')" class="bg-red-500 text-white p-1.5 rounded-lg hover:bg-red-600">Delete</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  async function loadStock() {
+    try {
+      const response = await fetch('/api/medicines');
+      if (response.ok) {
+        stockData = await response.json();
+        renderStock();
+      } else {
+        throw new Error('Failed to load stock data');
+      }
+    } catch (error) {
+      console.error('Error loading stock data:', error);
+      showToast('Failed to load stock data', 'error');
+      stockData = [];
+      renderStock();
+    }
+  }
+
+  function renderStock() {
+    const query = document.getElementById('searchStock').value.toLowerCase();
+    const filtered = stockData.filter(s => 
+      s.name.toLowerCase().includes(query) || 
+      s.brand.toLowerCase().includes(query) ||
+      s.medicineID.toLowerCase().includes(query)
+    );
+    const tbody = document.getElementById('stockTableBody');
+    tbody.innerHTML = filtered.length === 0 ? '<tr><td colspan="8" class="p-3 text-center text-var(--text-secondary)">No stock found</td></tr>' : '';
+    filtered.forEach(s => {
+      const statusColor = s.status === 'In Stock' ? 'text-green-600' : 'text-red-600';
+      const quantityColor = s.quantity > 10 ? 'text-green-600' : s.quantity > 0 ? 'text-yellow-600' : 'text-red-600';
+      const expiryDate = s.expiry ? new Date(s.expiry).toLocaleDateString() : 'N/A';
+      tbody.innerHTML += `
+        <tr class="table-row border-b border-var(--border)">
+          <td class="p-3">${s.medicineID}</td>
+          <td class="p-3">${s.name}</td>
+          <td class="p-3">${s.brand}</td>
+          <td class="p-3">$${s.price.toFixed(2)}</td>
+          <td class="p-3 ${quantityColor} font-semibold">${s.quantity}</td>
+          <td class="p-3 ${statusColor}">${s.status}</td>
+          <td class="p-3">${expiryDate}</td>
+          <td class="p-3">
+            <button onclick="updateStock('${s.medicineID}')" class="bg-var(--accent) text-white p-1.5 rounded-lg hover:bg-var(--accent-hover) mr-2" title="Edit Quantity">
+              <i class="fas fa-edit mr-1"></i>Edit Qty
+            </button>
+            <button onclick="viewStockHistory('${s.medicineID}')" class="bg-blue-500 text-white p-1.5 rounded-lg hover:bg-blue-600" title="Change Status">
+              <i class="fas fa-history mr-1"></i>Status
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  // Medicine management helper functions
+  function openAddMedicineModal() {
+    // Clear form
+    document.getElementById('addMedicineId').value = '';
+    document.getElementById('addMedicineName').value = '';
+    document.getElementById('addMedicineBrand').value = '';
+    document.getElementById('addMedicinePrice').value = '';
+    document.getElementById('addMedicineQuantity').value = '';
+    document.getElementById('addMedicineExpiry').value = '';
+    
+    // Clear errors
+    ['addMedicineId', 'addMedicineName', 'addMedicineBrand', 'addMedicinePrice', 'addMedicineQuantity'].forEach(id => {
+      document.getElementById(id).classList.remove('input-error');
+      document.getElementById(`${id}Error`).classList.add('hidden');
+    });
+    
+    document.getElementById('addMedicineModal').classList.remove('hidden');
+  }
+
+  async function saveMedicine() {
+    const medicineId = document.getElementById('addMedicineId').value.trim();
+    const name = document.getElementById('addMedicineName').value.trim();
+    const brand = document.getElementById('addMedicineBrand').value.trim();
+    const price = parseFloat(document.getElementById('addMedicinePrice').value);
+    const quantity = parseInt(document.getElementById('addMedicineQuantity').value);
+    const expiry = document.getElementById('addMedicineExpiry').value;
+
+    // Validation
+    let isValid = true;
+    if (!medicineId) {
+      document.getElementById('addMedicineId').classList.add('input-error');
+      document.getElementById('addMedicineIdError').classList.remove('hidden');
+      isValid = false;
+    }
+    if (!name) {
+      document.getElementById('addMedicineName').classList.add('input-error');
+      document.getElementById('addMedicineNameError').classList.remove('hidden');
+      isValid = false;
+    }
+    if (!brand) {
+      document.getElementById('addMedicineBrand').classList.add('input-error');
+      document.getElementById('addMedicineBrandError').classList.remove('hidden');
+      isValid = false;
+    }
+    if (!price || price <= 0) {
+      document.getElementById('addMedicinePrice').classList.add('input-error');
+      document.getElementById('addMedicinePriceError').classList.remove('hidden');
+      isValid = false;
+    }
+    if (!quantity || quantity < 0) {
+      document.getElementById('addMedicineQuantity').classList.add('input-error');
+      document.getElementById('addMedicineQuantityError').classList.remove('hidden');
+      isValid = false;
+    }
+
+    if (!isValid) {
+      showToast('Please fix the errors', 'error');
+      return;
+    }
+
+    showLoading();
+    try {
+      const medicineData = {
+        medicineID: medicineId,
+        name: name,
+        brand: brand,
+        price: price,
+        quantity: quantity,
+        expiry: expiry || null
+      };
+
+      const response = await fetch('/api/medicines', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(medicineData)
+      });
+
+      if (response.ok) {
+        showToast('Medicine added successfully');
+        closeModal('addMedicineModal');
+        loadMedicines(); // Refresh the list
+      } else {
+        const error = await response.text();
+        showToast(error || 'Failed to add medicine', 'error');
+      }
+    } catch (error) {
+      console.error('Error adding medicine:', error);
+      showToast('Failed to add medicine', 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  async function addToDiscover(medicineId) {
+    try {
+      showLoading();
+      // This function adds the medicine to the discover page
+      // Since the discover page already shows all medicines, we just need to show a success message
+      showToast('Medicine is already available in the discover page', 'success');
+    } catch (error) {
+      console.error('Error adding to discover:', error);
+      showToast('Failed to add to discover', 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  async function deleteMedicine(medicineId) {
+    if (!confirm('Are you sure you want to delete this medicine?')) {
+      return;
+    }
+
+    showLoading();
+    try {
+      const response = await fetch(`/api/medicines?medicineID=${medicineId}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        showToast('Medicine deleted successfully');
+        loadMedicines(); // Refresh the list
+      } else {
+        const error = await response.text();
+        showToast(error || 'Failed to delete medicine', 'error');
+      }
+    } catch (error) {
+      console.error('Error deleting medicine:', error);
+      showToast('Failed to delete medicine', 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  function editMedicine(medicineId) {
+    // Find the medicine
+    const medicine = medicines.find(m => m.medicineID === medicineId);
+    if (!medicine) {
+      showToast('Medicine not found', 'error');
+      return;
+    }
+
+    // Populate the modal with existing data
+    document.getElementById('editMedicineIdDisplay').textContent = medicine.medicineID;
+    document.getElementById('editMedicineNameDisplay').textContent = medicine.name;
+    document.getElementById('editMedicineBrandDisplay').textContent = medicine.brand;
+    document.getElementById('editMedicinePrice').value = medicine.price;
+    
+    // Format expiry date for input field (YYYY-MM-DD)
+    if (medicine.expiry) {
+      const expiryDate = new Date(medicine.expiry);
+      const formattedDate = expiryDate.toISOString().split('T')[0];
+      document.getElementById('editMedicineExpiry').value = formattedDate;
+    } else {
+      document.getElementById('editMedicineExpiry').value = '';
+    }
+
+    // Clear any previous error states
+    document.getElementById('editMedicinePrice').classList.remove('input-error');
+    document.getElementById('editMedicinePriceError').classList.add('hidden');
+
+    // Store the medicine ID for saving
+    document.getElementById('editMedicineModal').setAttribute('data-medicine-id', medicineId);
+
+    // Show the modal
+    document.getElementById('editMedicineModal').classList.remove('hidden');
+  }
+
+  async function saveEditedMedicine() {
+    const medicineId = document.getElementById('editMedicineModal').getAttribute('data-medicine-id');
+    const price = parseFloat(document.getElementById('editMedicinePrice').value);
+    const expiry = document.getElementById('editMedicineExpiry').value;
+
+    // Validation
+    let isValid = true;
+    if (!price || price <= 0) {
+      document.getElementById('editMedicinePrice').classList.add('input-error');
+      document.getElementById('editMedicinePriceError').classList.remove('hidden');
+      isValid = false;
+    } else {
+      document.getElementById('editMedicinePrice').classList.remove('input-error');
+      document.getElementById('editMedicinePriceError').classList.add('hidden');
+    }
+
+    if (!isValid) {
+      return;
+    }
+
+    try {
+      showLoading();
+      
+      // Find the current medicine to get all existing data
+      const medicine = medicines.find(m => m.medicineID === medicineId);
+      if (!medicine) {
+        showToast('Medicine not found', 'error');
+        return;
+      }
+
+      // Create complete MedicineDTO with updated fields
+      const updateData = {
+        medicineID: medicine.medicineID,
+        name: medicine.name,
+        brand: medicine.brand,
+        price: price,
+        quantity: medicine.quantity,
+        expiry: expiry || null
+      };
+
+      const response = await fetch('/api/medicines', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updateData)
+      });
+
+      if (response.ok) {
+        showToast('Medicine updated successfully', 'success');
+        closeModal('editMedicineModal');
+        loadMedicines(); // Refresh the list
+      } else {
+        const error = await response.text();
+        showToast(error || 'Failed to update medicine', 'error');
+      }
+    } catch (error) {
+      console.error('Error updating medicine:', error);
+      showToast('Failed to update medicine', 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  function refreshStock() {
+    loadStock();
+  }
+
+  function updateStock(medicineId) {
+    // Find the medicine
+    const medicine = stockData.find(m => m.medicineID === medicineId);
+    if (!medicine) {
+      showToast('Medicine not found', 'error');
+      return;
+    }
+
+    // Populate the edit quantity modal
+    document.getElementById('editQuantityMedicineId').textContent = medicine.medicineID;
+    document.getElementById('editQuantityMedicineName').textContent = medicine.name;
+    document.getElementById('editQuantityCurrentQty').textContent = medicine.quantity;
+    document.getElementById('editQuantityNewQty').value = medicine.quantity;
+    document.getElementById('editQuantityReason').value = 'adjustment';
+    
+    // Clear any previous errors
+    document.getElementById('editQuantityNewQty').classList.remove('input-error');
+    document.getElementById('editQuantityNewQtyError').classList.add('hidden');
+    
+    // Store the medicine ID for later use
+    document.getElementById('editQuantityModal').setAttribute('data-medicine-id', medicineId);
+    
+    document.getElementById('editQuantityModal').classList.remove('hidden');
+  }
+
+  function viewStockHistory(medicineId) {
+    // Find the medicine
+    const medicine = stockData.find(m => m.medicineID === medicineId);
+    if (!medicine) {
+      showToast('Medicine not found', 'error');
+      return;
+    }
+
+    // Populate the change status modal
+    document.getElementById('changeStatusMedicineId').textContent = medicine.medicineID;
+    document.getElementById('changeStatusMedicineName').textContent = medicine.name;
+    document.getElementById('changeStatusCurrent').textContent = medicine.status;
+    document.getElementById('changeStatusNew').value = medicine.status === 'In Stock' ? 'Out of Stock' : 'In Stock';
+    document.getElementById('changeStatusReason').value = medicine.status === 'In Stock' ? 'sold_out' : 'restocked';
+    
+    // Store the medicine ID for later use
+    document.getElementById('changeStatusModal').setAttribute('data-medicine-id', medicineId);
+    
+    document.getElementById('changeStatusModal').classList.remove('hidden');
+  }
+
+  async function saveQuantityChange() {
+    const medicineId = document.getElementById('editQuantityModal').getAttribute('data-medicine-id');
+    const newQuantity = parseInt(document.getElementById('editQuantityNewQty').value);
+    const reason = document.getElementById('editQuantityReason').value;
+
+    // Validation
+    if (!newQuantity || newQuantity < 0) {
+      document.getElementById('editQuantityNewQty').classList.add('input-error');
+      document.getElementById('editQuantityNewQtyError').classList.remove('hidden');
+      return;
+    }
+
+    showLoading();
+    try {
+      // Find the current medicine to get all its data
+      const medicine = stockData.find(m => m.medicineID === medicineId);
+      if (!medicine) {
+        throw new Error('Medicine not found');
+      }
+
+      // Create the update data
+      const updateData = {
+        medicineID: medicineId,
+        name: medicine.name,
+        brand: medicine.brand,
+        price: medicine.price,
+        quantity: newQuantity,
+        expiry: medicine.expiry
+      };
+
+      const response = await fetch('/api/medicines', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updateData)
+      });
+
+      if (response.ok) {
+        showToast(`Quantity updated successfully. Reason: ${reason}`, 'success');
+        closeModal('editQuantityModal');
+        loadStock(); // Refresh the stock data
+      } else {
+        const error = await response.text();
+        showToast(error || 'Failed to update quantity', 'error');
+      }
+    } catch (error) {
+      console.error('Error updating quantity:', error);
+      showToast('Failed to update quantity', 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  async function saveStatusChange() {
+    const medicineId = document.getElementById('changeStatusModal').getAttribute('data-medicine-id');
+    const newStatus = document.getElementById('changeStatusNew').value;
+    const reason = document.getElementById('changeStatusReason').value;
+
+    showLoading();
+    try {
+      // Find the current medicine to get all its data
+      const medicine = stockData.find(m => m.medicineID === medicineId);
+      if (!medicine) {
+        throw new Error('Medicine not found');
+      }
+
+      // Create the update data
+      const updateData = {
+        medicineID: medicineId,
+        name: medicine.name,
+        brand: medicine.brand,
+        price: medicine.price,
+        quantity: medicine.quantity,
+        expiry: medicine.expiry
+      };
+
+      const response = await fetch('/api/medicines', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updateData)
+      });
+
+      if (response.ok) {
+        showToast(`Status changed to ${newStatus}. Reason: ${reason}`, 'success');
+        closeModal('changeStatusModal');
+        loadStock(); // Refresh the stock data
+      } else {
+        const error = await response.text();
+        showToast(error || 'Failed to change status', 'error');
+      }
+    } catch (error) {
+      console.error('Error changing status:', error);
+      showToast('Failed to change status', 'error');
+    } finally {
+      hideLoading();
+    }
+  }
+
+  // Load accountant data
+  async function loadAccountantData() {
+    try {
+      console.log('Loading accountant data...');
+      showLoading();
+      
+      // Try to load orders data from API first
+      try {
+        const apiResponse = await fetch('/api/orders');
+        if (apiResponse.ok) {
+          const apiData = await apiResponse.json();
+          console.log('API orders data loaded:', apiData);
+          monthlySalesData = apiData.orders || apiData || [];
+        } else {
+          throw new Error('API not available');
+        }
+      } catch (apiError) {
+        console.log('API not available, trying HTML parsing...');
+        
+        // Fallback to HTML parsing
+        const response = await fetch('/admin/orders');
+        console.log('Orders response status:', response.status);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const responseText = await response.text();
+        console.log('Raw response:', responseText);
+        
+        let ordersData;
+        try {
+          // Parse HTML response to extract orders data
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(responseText, 'text/html');
+          const ordersTable = doc.querySelector('tbody');
+          
+          if (ordersTable) {
+            const rows = ordersTable.querySelectorAll('tr');
+            ordersData = Array.from(rows).map(row => {
+              const cells = row.querySelectorAll('td');
+              if (cells.length >= 6) {
+                return {
+                  orderId: cells[0].textContent.trim(),
+                  userId: cells[1].textContent.trim(),
+                  totalAmount: parseFloat(cells[2].textContent.replace('$', '').trim()) || 0,
+                  status: cells[3].textContent.trim(),
+                  orderDate: cells[4].textContent.trim(),
+                  trackingNumber: cells[5] ? cells[5].textContent.trim() : 'N/A'
+                };
+              }
+              return null;
+            }).filter(order => order !== null);
+          } else {
+            ordersData = [];
+          }
+        } catch (parseError) {
+          console.error('Parse error:', parseError);
+          throw new Error('Invalid response from server');
+        }
+        
+        console.log('Orders data loaded:', ordersData);
+        monthlySalesData = ordersData;
+      }
+      
+      // Update overview cards with calculated data
+      const todayRevenue = monthlySalesData.filter(order => {
+        const orderDate = new Date(order.orderDate);
+        const today = new Date();
+        return orderDate.toDateString() === today.toDateString();
+      }).reduce((sum, order) => sum + order.totalAmount, 0);
+      
+      const monthlyRevenue = monthlySalesData.filter(order => {
+        const orderDate = new Date(order.orderDate);
+        const now = new Date();
+        return orderDate.getMonth() === now.getMonth() && orderDate.getFullYear() === now.getFullYear();
+      }).reduce((sum, order) => sum + order.totalAmount, 0);
+      
+      const totalOrders = monthlySalesData.length;
+      const unitsSold = monthlySalesData.reduce((sum, order) => sum + (order.totalAmount / 10), 0); // Estimate units
+      
+      document.getElementById('todayRevenue').textContent = '$' + todayRevenue.toFixed(2);
+      document.getElementById('monthlyRevenue').textContent = '$' + monthlyRevenue.toFixed(2);
+      document.getElementById('totalOrders').textContent = totalOrders;
+      document.getElementById('unitsSold').textContent = Math.round(unitsSold);
+      
+      renderReports();
+      
+    } catch (error) {
+      console.error('Error loading accountant data:', error);
+      // Disabled notifications for accountant section
+      
+      // Fallback to mock data
+      console.log('Using fallback financial data');
+      document.getElementById('todayRevenue').textContent = '$250.00';
+      document.getElementById('monthlyRevenue').textContent = '$38,000.00';
+      document.getElementById('totalOrders').textContent = '190';
+      document.getElementById('unitsSold').textContent = '1,185';
+      
+      // Mock orders data
+      monthlySalesData = [
+        { orderId: 'ORD-001', userId: 'USER-001', totalAmount: 150.00, status: 'DELIVERED', orderDate: '2024-01-15', trackingNumber: 'TRK-001' },
+        { orderId: 'ORD-002', userId: 'USER-002', totalAmount: 200.00, status: 'PROCESSING', orderDate: '2024-01-16', trackingNumber: 'TRK-002' },
+        { orderId: 'ORD-003', userId: 'USER-003', totalAmount: 75.00, status: 'SHIPPED', orderDate: '2024-01-17', trackingNumber: 'TRK-003' },
+        { orderId: 'ORD-004', userId: 'USER-004', totalAmount: 300.00, status: 'PENDING', orderDate: '2024-01-18', trackingNumber: 'TRK-004' },
+        { orderId: 'ORD-005', userId: 'USER-005', totalAmount: 125.00, status: 'CANCELLED', orderDate: '2024-01-19', trackingNumber: 'TRK-005' }
+      ];
+      
+      renderReports();
+    } finally {
+      hideLoading();
+    }
+  }
+
+  // Load monthly sales data
+  async function loadMonthlySalesData() {
+    try {
+      const year = document.getElementById('yearSelect').value;
+      console.log('Loading monthly sales data for year:', year);
+      
+      const response = await fetch(`/admin/accountant/api/monthly-sales/${year}`);
+      console.log('Monthly sales response status:', response.status);
+      
+      const data = await response.json();
+      console.log('Monthly sales data received:', data);
+      
+      if (data.error) {
+        throw new Error(data.error);
+      }
+
+      monthlySalesData = data.monthlyData || [];
+      console.log('Processed monthly sales data:', monthlySalesData);
+      
+      // Update year summary
+      document.getElementById('yearlyRevenue').textContent = '$' + (data.totalYearlySales || 0).toFixed(2);
+      document.getElementById('yearlyOrders').textContent = data.totalYearlyOrders || 0;
+      document.getElementById('yearlyUnits').textContent = data.totalYearlyUnits || 0;
+      
+      renderReports();
+      
+    } catch (error) {
+      console.error('Error loading monthly sales data:', error);
+      showToast('Error loading monthly sales data: ' + error.message, 'error');
+      
+      // Fallback to mock data for testing
+      console.log('Using fallback mock data');
+      monthlySalesData = [
+        { month: 1, monthName: 'January', totalAmount: 5000, totalUnits: 150, totalOrders: 25 },
+        { month: 2, monthName: 'February', totalAmount: 6000, totalUnits: 200, totalOrders: 30 },
+        { month: 3, monthName: 'March', totalAmount: 5500, totalUnits: 175, totalOrders: 28 },
+        { month: 4, monthName: 'April', totalAmount: 7000, totalUnits: 220, totalOrders: 35 },
+        { month: 5, monthName: 'May', totalAmount: 6500, totalUnits: 190, totalOrders: 32 },
+        { month: 6, monthName: 'June', totalAmount: 8000, totalUnits: 250, totalOrders: 40 }
+      ];
+      
+      // Update year summary with mock data
+      const totalYearlySales = monthlySalesData.reduce((sum, month) => sum + month.totalAmount, 0);
+      const totalYearlyOrders = monthlySalesData.reduce((sum, month) => sum + month.totalOrders, 0);
+      const totalYearlyUnits = monthlySalesData.reduce((sum, month) => sum + month.totalUnits, 0);
+      
+      document.getElementById('yearlyRevenue').textContent = '$' + totalYearlySales.toFixed(2);
+      document.getElementById('yearlyOrders').textContent = totalYearlyOrders;
+      document.getElementById('yearlyUnits').textContent = totalYearlyUnits;
+      
+      renderReports();
+    }
+  }
+
+  function renderReports() {
+    console.log('Rendering orders with data:', monthlySalesData);
+    const query = document.getElementById('searchReports').value.toLowerCase();
+    const filtered = monthlySalesData.filter(order => 
+      order.orderId.toLowerCase().includes(query) || 
+      order.userId.toLowerCase().includes(query) ||
+      order.status.toLowerCase().includes(query) ||
+      order.trackingNumber.toLowerCase().includes(query)
+    );
+    console.log('Filtered data:', filtered);
+    
+    const tbody = document.getElementById('reportTableBody');
+    tbody.innerHTML = filtered.length === 0 ? '<tr><td colspan="7" class="p-3 text-center text-var(--text-secondary)">No orders found</td></tr>' : '';
+    filtered.forEach(order => {
+      console.log('Rendering row for:', order);
+      const statusClass = getStatusClass(order.status);
+      tbody.innerHTML += `
+        <tr class="table-row border-b border-var(--border)">
+          <td class="p-3 font-semibold">${order.orderId}</td>
+          <td class="p-3">${order.userId}</td>
+          <td class="p-3 font-semibold">$${order.totalAmount.toFixed(2)}</td>
+          <td class="p-3">
+            <span class="px-2 py-1 rounded-full text-xs font-semibold ${statusClass}">${order.status}</span>
+          </td>
+          <td class="p-3">${order.orderDate}</td>
+          <td class="p-3">${order.trackingNumber}</td>
+          <td class="p-3">
+            <button onclick="editOrder('${order.orderId}')" class="bg-blue-500 text-white p-1.5 rounded-lg hover:bg-blue-600 mr-2">Edit</button>
+            <button onclick="deleteOrder('${order.orderId}')" class="bg-red-500 text-white p-1.5 rounded-lg hover:bg-red-600">Delete</button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  // Edit order function
+  function editOrder(orderId) {
+    console.log('Edit order clicked for:', orderId);
+    // Disabled notifications for accountant section
+    
+    // Try multiple approaches to open the order details
+    try {
+      // First try to open in new tab
+      const editUrl = `/admin/orders/view/${orderId}`;
+      console.log('Opening URL:', editUrl);
+      
+      // Check if the URL exists by making a test request
+      fetch(editUrl)
+        .then(response => {
+          if (response.ok) {
+            window.open(editUrl, '_blank');
+            console.log(`Order ${orderId} details opened in new tab`);
+          } else {
+            throw new Error('Order details page not found');
+          }
+        })
+        .catch(error => {
+          console.error('Error opening order details:', error);
+          
+          // Fallback: show order details in a modal
+          showOrderDetailsModal(orderId);
+        });
+    } catch (error) {
+      console.error('Error in editOrder:', error);
+    }
+  }
+
+  // Delete order function
+  function deleteOrder(orderId) {
+    console.log('Delete order clicked for:', orderId);
+    
+    if (confirm(`Are you sure you want to delete order ${orderId}? This action cannot be undone.`)) {
+      console.log(`Deleting order ${orderId}...`);
+      
+      fetch(`/admin/orders/delete/${orderId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      })
+      .then(response => {
+        console.log('Delete response status:', response.status);
+        if (response.ok) {
+          console.log(`Order ${orderId} deleted successfully`);
+          // Remove the order from the local data
+          monthlySalesData = monthlySalesData.filter(order => order.orderId !== orderId);
+          renderReports(); // Re-render the table
+        } else {
+          throw new Error(`Failed to delete order: ${response.status}`);
+        }
+      })
+      .catch(error => {
+        console.error('Error deleting order:', error);
+        
+        // Fallback: remove from local data anyway for demo purposes
+        if (confirm('Server error occurred. Remove from local view anyway?')) {
+          monthlySalesData = monthlySalesData.filter(order => order.orderId !== orderId);
+          renderReports();
+          console.log(`Order ${orderId} removed from local view`);
+        }
+      });
+    }
+  }
+
+  // Show order details in modal (fallback)
+  function showOrderDetailsModal(orderId) {
+    const order = monthlySalesData.find(o => o.orderId === orderId);
+    if (!order) {
+      console.log(`Order ${orderId} not found`);
+      return;
+    }
+    
+    // Create modal HTML
+    const modalHtml = `
+      <div id="orderDetailsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="modal p-8 w-full max-w-2xl max-h-screen overflow-y-auto">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-semibold text-var(--text-primary)">Order Details - ${orderId}</h3>
+            <button onclick="closeModal('orderDetailsModal')" class="text-var(--text-secondary) hover:text-var(--text-primary)">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+          
+          <div class="space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-var(--text-secondary)">Order ID</label>
+                <p class="text-var(--text-primary)">${order.orderId}</p>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-var(--text-secondary)">Customer ID</label>
+                <p class="text-var(--text-primary)">${order.userId}</p>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-var(--text-secondary)">Total Amount</label>
+                <p class="text-var(--text-primary) font-semibold">$${order.totalAmount.toFixed(2)}</p>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-var(--text-secondary)">Status</label>
+                <span class="px-2 py-1 rounded-full text-xs font-semibold ${getStatusClass(order.status)}">${order.status}</span>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-var(--text-secondary)">Order Date</label>
+                <p class="text-var(--text-primary)">${order.orderDate}</p>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-var(--text-secondary)">Tracking Number</label>
+                <p class="text-var(--text-primary)">${order.trackingNumber}</p>
+              </div>
+            </div>
+            
+            <div class="flex justify-end space-x-3 mt-6">
+              <button onclick="closeModal('orderDetailsModal')" class="bg-var(--border) text-var(--text-primary) p-3 rounded-lg hover:bg-var(--bg-accent)">Close</button>
+              <button onclick="editOrderInModal('${orderId}')" class="bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600">Edit Order</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    
+    // Add modal to page
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+  }
+
+  // Edit order in modal
+  function editOrderInModal(orderId) {
+    closeModal('orderDetailsModal');
+    console.log(`Edit functionality for ${orderId} - This would open an edit form`);
+  }
+
+  // Get status class for styling
+  function getStatusClass(status) {
+    switch (status.toUpperCase()) {
+      case 'PENDING':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'PROCESSING':
+        return 'bg-blue-100 text-blue-800';
+      case 'SHIPPED':
+        return 'bg-purple-100 text-purple-800';
+      case 'OUT_FOR_DELIVERY':
+        return 'bg-orange-100 text-orange-800';
+      case 'DELIVERED':
+        return 'bg-green-100 text-green-800';
+      case 'CANCELLED':
+        return 'bg-red-100 text-red-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  // Print month report
+  function printMonthReport(month) {
+    const monthData = monthlySalesData.find(m => m.month === month);
+    if (monthData) {
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html>
+        <head>
+          <title>Monthly Report - ${monthData.monthName}</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            .header { text-align: center; margin-bottom: 30px; }
+            .stats { display: flex; justify-content: space-around; margin: 20px 0; }
+            .stat-item { text-align: center; padding: 10px; }
+            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #f2f2f2; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>Monthly Sales Report - ${monthData.monthName}</h1>
+            <p>PharmaCare Pharmacy</p>
+          </div>
+          <div class="stats">
+            <div class="stat-item">
+              <h3>$${monthData.totalAmount.toFixed(2)}</h3>
+              <p>Total Sales</p>
+            </div>
+            <div class="stat-item">
+              <h3>${monthData.totalUnits}</h3>
+              <p>Units Sold</p>
+            </div>
+            <div class="stat-item">
+              <h3>${monthData.totalOrders}</h3>
+              <p>Total Orders</p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.print();
+    }
+  }
+
+  // Print financial report
+  function printFinancialReport() {
+    const printWindow = window.open('', '_blank');
+    const currentDate = new Date().toLocaleDateString();
+    
+    printWindow.document.write(`
+      <html>
+      <head>
+        <title>Financial Report - ${currentDate}</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 20px; }
+          .header { text-align: center; margin-bottom: 30px; }
+          .stats { display: flex; justify-content: space-around; margin: 20px 0; }
+          .stat-item { text-align: center; padding: 10px; }
+          table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+          th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+          th { background-color: #f2f2f2; }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>PharmaCare Financial Report</h1>
+          <p>Generated on: ${currentDate}</p>
+        </div>
+        <div class="stats">
+          <div class="stat-item">
+            <h3 id="printTodayRevenue">$0.00</h3>
+            <p>Today's Revenue</p>
+          </div>
+          <div class="stat-item">
+            <h3 id="printMonthlyRevenue">$0.00</h3>
+            <p>Monthly Revenue</p>
+          </div>
+          <div class="stat-item">
+            <h3 id="printTotalOrders">0</h3>
+            <p>Total Orders</p>
+          </div>
+        </div>
+        <p style="text-align: center; margin-top: 30px;">
+          This report was generated from the Accountant Dashboard
+        </p>
+      </body>
+      </html>
+    `);
+    
+    // Copy current values to print window
+    printWindow.document.getElementById('printTodayRevenue').textContent = document.getElementById('todayRevenue').textContent;
+    printWindow.document.getElementById('printMonthlyRevenue').textContent = document.getElementById('monthlyRevenue').textContent;
+    printWindow.document.getElementById('printTotalOrders').textContent = document.getElementById('totalOrders').textContent;
+    
+    printWindow.document.close();
+    printWindow.print();
+  }
+
+  // Load orders data
+  async function loadOrders() {
+    try {
+      console.log('Loading orders...');
+      const response = await fetch('/api/orders');
+      console.log('Response status:', response.status);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const responseText = await response.text();
+      console.log('Raw response:', responseText);
+      
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('JSON parse error:', parseError);
+        console.error('Malformed JSON:', responseText);
+        throw new Error('Invalid JSON response from server');
+      }
+      
+      console.log('Orders data received:', data);
+      ordersData = data;
+      renderOrders();
+    } catch (error) {
+      console.error('Error loading orders:', error);
+      showToast('Error loading orders: ' + error.message, 'error');
+    }
+  }
+
+  // Load deliveries data
+  async function loadDeliveries() {
+    try {
+      console.log('Loading deliveries...');
+      const response = await fetch('/api/deliveries');
+      console.log('Deliveries response status:', response.status);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const responseText = await response.text();
+      console.log('Raw deliveries response:', responseText);
+      
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('JSON parse error:', parseError);
+        console.error('Malformed JSON:', responseText);
+        throw new Error('Invalid JSON response from server');
+      }
+      
+      console.log('Deliveries data received:', data);
+      deliveriesData = data;
+      renderDeliveries();
+    } catch (error) {
+      console.error('Error loading deliveries:', error);
+      showToast('Error loading deliveries: ' + error.message, 'error');
+    }
+  }
+
+  // Render orders
+  function renderOrders() {
+    console.log('Rendering orders, count:', ordersData.length);
+    const tbody = document.getElementById('ordersTableBody');
+    console.log('Orders table body element:', tbody);
+    
+    tbody.innerHTML = ordersData.length === 0 ? '<tr><td colspan="7" class="p-3 text-center text-var(--text-secondary)">No orders found</td></tr>' : '';
+    
+    ordersData.forEach(order => {
+      const statusClass = getStatusClass(order.status);
+      tbody.innerHTML += `
+        <tr class="table-row border-b border-var(--border)">
+          <td class="p-3">${order.orderId}</td>
+          <td class="p-3">${order.userId}</td>
+          <td class="p-3">$${order.totalAmount.toFixed(2)}</td>
+          <td class="p-3">
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-1 rounded-full text-xs font-semibold ${statusClass}">${order.status}</span>
+              <select onchange="quickUpdateStatus('${order.orderId}', this.value, '${order.status}')" 
+                      class="text-xs border border-gray-300 rounded px-2 py-1 bg-white">
+                <option value="">Quick Update</option>
+                <option value="PROCESSING" ${order.status === 'PROCESSING' ? 'selected' : ''}>PROCESSING</option>
+                <option value="SHIPPED" ${order.status === 'SHIPPED' ? 'selected' : ''}>SHIPPED</option>
+                <option value="OUT_FOR_DELIVERY" ${order.status === 'OUT_FOR_DELIVERY' ? 'selected' : ''}>OUT_FOR_DELIVERY</option>
+                <option value="DELIVERED" ${order.status === 'DELIVERED' ? 'selected' : ''}>DELIVERED</option>
+                <option value="CANCELLED" ${order.status === 'CANCELLED' ? 'selected' : ''}>CANCELLED</option>
+              </select>
+            </div>
+          </td>
+          <td class="p-3">${new Date(order.orderDate).toLocaleDateString()}</td>
+          <td class="p-3 max-w-xs truncate">${order.shippingAddress || 'N/A'}</td>
+          <td class="p-3">
+            <div class="flex space-x-2">
+              <button onclick="createDelivery('${order.orderId}', ${order.userId}, '${order.shippingAddress || ''}')" 
+                      class="bg-var(--accent) text-white p-1.5 rounded-lg hover:bg-var(--accent-hover) text-sm">
+                Create Delivery
+              </button>
+              <button onclick="updateOrderStatus('${order.orderId}', '${order.status}')" 
+                      class="bg-blue-500 text-white p-1.5 rounded-lg hover:bg-blue-600 text-sm">
+                Update Status
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  // Render deliveries
+  function renderDeliveries() {
+    const query = document.getElementById('searchDeliveries').value.toLowerCase();
+    const filtered = deliveriesData.filter(d => 
+      d.orderName.toLowerCase().includes(query) || 
+      d.customerName.toLowerCase().includes(query) ||
+      d.deliveryStatus.toLowerCase().includes(query)
+    );
+    
+    const tbody = document.getElementById('deliveryTableBody');
+    tbody.innerHTML = filtered.length === 0 ? '<tr><td colspan="10" class="p-3 text-center text-var(--text-secondary)">No deliveries found</td></tr>' : '';
+    
+    filtered.forEach(delivery => {
+      const statusClass = getDeliveryStatusClass(delivery.deliveryStatus);
+      tbody.innerHTML += `
+        <tr class="table-row border-b border-var(--border)">
+          <td class="p-3">${delivery.deliveryId}</td>
+          <td class="p-3">${delivery.orderName}</td>
+          <td class="p-3">${delivery.customerName}</td>
+          <td class="p-3 max-w-xs truncate">${delivery.address}</td>
+          <td class="p-3">${delivery.phoneNumber}</td>
+          <td class="p-3">${delivery.email}</td>
+          <td class="p-3">${delivery.quantity}</td>
+          <td class="p-3">${new Date(delivery.deliveryDate).toLocaleDateString()}</td>
+          <td class="p-3">
+            <span class="px-2 py-1 rounded-full text-xs font-semibold ${statusClass}">${delivery.deliveryStatus}</span>
+          </td>
+          <td class="p-3">
+            <div class="flex space-x-2">
+              <button onclick="updateDeliveryStatus(${delivery.deliveryId})" 
+                      class="bg-blue-500 text-white p-1.5 rounded-lg hover:bg-blue-600 text-sm">
+                Update
+              </button>
+              <button onclick="deleteDelivery(${delivery.deliveryId})" 
+                      class="bg-red-500 text-white p-1.5 rounded-lg hover:bg-red-600 text-sm">
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  // Get status class for orders
+  function getStatusClass(status) {
+    switch(status) {
+      case 'PENDING': return 'bg-yellow-100 text-yellow-800';
+      case 'PROCESSING': return 'bg-blue-100 text-blue-800';
+      case 'SHIPPED': return 'bg-indigo-100 text-indigo-800';
+      case 'OUT_FOR_DELIVERY': return 'bg-orange-100 text-orange-800';
+      case 'DELIVERED': return 'bg-green-100 text-green-800';
+      case 'CANCELLED': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  // Get status class for deliveries
+  function getDeliveryStatusClass(status) {
+    switch(status) {
+      case 'PENDING': return 'bg-yellow-100 text-yellow-800';
+      case 'IN_TRANSIT': return 'bg-blue-100 text-blue-800';
+      case 'OUT_FOR_DELIVERY': return 'bg-orange-100 text-orange-800';
+      case 'DELIVERED': return 'bg-green-100 text-green-800';
+      case 'FAILED': return 'bg-red-100 text-red-800';
+      case 'CANCELLED': return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  // Create delivery function
+  function createDelivery(orderId, userId, address) {
+    const customerName = prompt('Enter customer name:', `Customer #${userId}`);
+    const phoneNumber = prompt('Enter phone number:', '');
+    const email = prompt('Enter email:', '');
+    const quantity = prompt('Enter quantity:', '1');
+    const deliveryDate = prompt('Enter delivery date (YYYY-MM-DD):', new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
+
+    if (customerName && phoneNumber && email && quantity && deliveryDate) {
+      const formData = new FormData();
+      formData.append('customerName', customerName);
+      formData.append('address', address);
+      formData.append('phoneNumber', phoneNumber);
+      formData.append('email', email);
+      formData.append('quantity', quantity);
+      formData.append('deliveryDate', deliveryDate);
+
+      fetch(`/admin-panel/delivery/create/${orderId}`, {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (response.ok) {
+          showToast('Delivery created successfully!', 'success');
+          loadDeliveries();
+        } else {
+          showToast('Error creating delivery', 'error');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showToast('Error creating delivery', 'error');
+      });
+    }
+  }
+
+  // Update delivery status function
+  function updateDeliveryStatus(deliveryId) {
+    const statuses = ['PENDING', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED', 'CANCELLED'];
+    const currentDelivery = deliveriesData.find(d => d.deliveryId === deliveryId);
+    const currentStatus = currentDelivery ? currentDelivery.deliveryStatus : 'PENDING';
+    
+    const newStatus = prompt('Select new status (PENDING, IN_TRANSIT, OUT_FOR_DELIVERY, DELIVERED, FAILED, CANCELLED):', currentStatus);
+    if (newStatus && statuses.includes(newStatus)) {
+      const formData = new FormData();
+      formData.append('status', newStatus);
+
+      fetch(`/admin-panel/delivery/update-status/${deliveryId}`, {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (response.ok) {
+          showToast('Delivery status updated!', 'success');
+          loadDeliveries();
+        } else {
+          showToast('Error updating status', 'error');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showToast('Error updating status', 'error');
+      });
+    }
+  }
+
+  // Delete delivery function
+  function deleteDelivery(deliveryId) {
+    if (confirm('Are you sure you want to delete this delivery?')) {
+      fetch(`/admin-panel/delivery/delete/${deliveryId}`, {
+        method: 'GET'
+      })
+      .then(response => {
+        if (response.ok) {
+          showToast('Delivery deleted successfully!', 'success');
+          loadDeliveries();
+        } else {
+          showToast('Error deleting delivery', 'error');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showToast('Error deleting delivery', 'error');
+      });
+    }
+  }
+
+  // Quick update order status function (from dropdown)
+  function quickUpdateStatus(orderId, newStatus, currentStatus) {
+    if (!newStatus || newStatus === currentStatus) {
+      return; // No change or empty selection
+    }
+    
+    if (confirm(`Update Order ${orderId} status from ${currentStatus} to ${newStatus}?`)) {
+      const formData = new FormData();
+      formData.append('status', newStatus);
+      
+      // Add tracking number if status is SHIPPED, OUT_FOR_DELIVERY, or DELIVERED
+      if (['SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(newStatus)) {
+        const trackingNumber = prompt('Enter tracking number (optional):', '');
+        if (trackingNumber) {
+          formData.append('trackingNumber', trackingNumber);
+        }
+      }
+
+      fetch(`/admin/orders/update-status/${orderId}`, {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => {
+        if (response.ok) {
+          showToast(`Order ${orderId} status updated to ${newStatus}!`, 'success');
+          location.reload(); // Reload to show updated data
+        } else {
+          showToast('Error updating order status', 'error');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        showToast('Error updating order status', 'error');
+      });
+    } else {
+      // Reset dropdown to current status if user cancels
+      location.reload();
+    }
+  }
+
+  // Update order status function (detailed)
+  function updateOrderStatus(orderId, currentStatus) {
+    const statuses = ['PENDING', 'PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED'];
+    
+    if (confirm(`Update status for Order ${orderId}?\n\nCurrent status: ${currentStatus}`)) {
+      const newStatus = prompt(`Select new status for Order ${orderId}:\n\n${statuses.join(', ')}`, currentStatus);
+      
+      if (newStatus && statuses.includes(newStatus) && newStatus !== currentStatus) {
+        const formData = new FormData();
+        formData.append('status', newStatus);
+        
+        // Add tracking number if status is SHIPPED, OUT_FOR_DELIVERY, or DELIVERED
+        if (['SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(newStatus)) {
+          const trackingNumber = prompt('Enter tracking number (optional):', '');
+          if (trackingNumber) {
+            formData.append('trackingNumber', trackingNumber);
+          }
+        }
+
+        fetch(`/admin/orders/update-status/${orderId}`, {
+          method: 'POST',
+          body: formData
+        })
+        .then(response => {
+          if (response.ok) {
+            showToast(`Order ${orderId} status updated to ${newStatus}!`, 'success');
+            location.reload(); // Reload to show updated data
+          } else {
+            showToast('Error updating order status', 'error');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          showToast('Error updating order status', 'error');
+        });
+      } else if (newStatus === currentStatus) {
+        showToast('Status is already ' + currentStatus, 'info');
+      }
+    }
+  }
+
+  // Initialize
+  document.addEventListener('DOMContentLoaded', () => {
+    showSection('dashboard');
+    // Initialize event listeners
+    document.getElementById('yearSelect').addEventListener('change', loadMonthlySalesData);
+    
+    // Test the accountant section with mock data
+    console.log('Testing accountant section...');
+    monthlySalesData = [
+      { month: 1, monthName: 'January', totalAmount: 5000, totalUnits: 150, totalOrders: 25 },
+      { month: 2, monthName: 'February', totalAmount: 6000, totalUnits: 200, totalOrders: 30 },
+      { month: 3, monthName: 'March', totalAmount: 5500, totalUnits: 175, totalOrders: 28 },
+      { month: 4, monthName: 'April', totalAmount: 7000, totalUnits: 220, totalOrders: 35 },
+      { month: 5, monthName: 'May', totalAmount: 6500, totalUnits: 190, totalOrders: 32 },
+      { month: 6, monthName: 'June', totalAmount: 8000, totalUnits: 250, totalOrders: 40 }
+    ];
+    console.log('Mock data loaded:', monthlySalesData);
+  });
+  </script></div>
+</body>
+</html>

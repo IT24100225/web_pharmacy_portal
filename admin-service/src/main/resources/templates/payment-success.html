@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment Successful</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f4f9f4;
+      font-family: Arial, sans-serif;
+    }
+    .success-container {
+      max-width: 600px;
+      margin: 80px auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      box-shadow: 0 0 12px rgba(0, 128, 0, 0.25);
+    }
+    .btn-green {
+      background-color: #28a745;
+      color: white;
+    }
+    .btn-green:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+<div class="success-container">
+  <!-- Conditional heading -->
+  <h2 class="text-success mb-4"
+      th:if="${paymentMethod == 'CASH'}">Order Placed! Pay Cash on Delivery</h2>
+  <h2 class="text-success mb-4"
+      th:unless="${paymentMethod == 'CASH'}">Payment Successful!</h2>
+
+  <!-- Message for card payments -->
+  <div th:unless="${paymentMethod == 'CASH'}">
+    <p>Thank you, <span th:text="${customerName}"></span></p>
+    <p>Transaction ID: <strong th:text="${transactionId}"></strong></p>
+    <p>Amount Paid: Rs. <strong th:text="${amount}"></strong></p>
+  </div>
+
+  <!-- Message for cash payments -->
+  <div th:if="${paymentMethod == 'CASH'}">
+    <p>Thank you, <span th:text="${customerName}"></span></p>
+    <p>Your order has been placed. Please pay <strong>Rs. <span th:text="${amount}"></span></strong> at the counter when you collect it.</p>
+
+    <!-- If you saved a transactionId for cash, show it; otherwise hide this line -->
+    <p th:if="${transactionId != null}">
+      Order Reference: <strong th:text="${transactionId}"></strong>
+    </p>
+  </div>
+
+  <a href="/discover-medicine" class="btn btn-green mt-4">Back to Shop</a>
+</div>
+
+</body>
+</html>

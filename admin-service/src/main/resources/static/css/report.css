@@ -1,0 +1,125 @@
+/* General Body */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #f5f7f6;
+    color: #1e3d1e;
+    margin: 0;
+    padding: 20px;
+}
+
+/* Header */
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 2.2em;
+    font-weight: 600;
+    color: #267126;
+}
+
+/* Period Selection */
+#periodSelect {
+    display: block;
+    margin: 0 auto 40px;
+    padding: 10px 16px;
+    font-size: 16px;
+    border-radius: 12px;
+    border: 1px solid #1e3d1e;
+    background-color: #e6f2e6;
+    color: #1e3d1e;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+#periodSelect:hover {
+    background-color: #d0e8d0;
+}
+
+/* Chart Container */
+#chartContainer {
+    width: 90%;
+    max-width: 900px;
+    margin: 0 auto 40px;
+    background-color: #ffffff;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease;
+}
+#chartContainer:hover {
+    transform: translateY(-3px);
+}
+
+/* Table Styles */
+table {
+    width: 90%;
+    max-width: 900px;
+    margin: 0 auto 50px;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: #ffffff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+}
+
+th, td {
+    padding: 14px 20px;
+    text-align: center;
+    font-weight: 400;
+    font-size: 15px;
+}
+
+th {
+    background: linear-gradient(135deg, #7ed57e, #5eb85e);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+tr:nth-child(even) {
+    background-color: #f0f8f0;
+}
+
+tr:hover {
+    background-color: #d8f0d8;
+}
+
+/* Back Button */
+#backBtn {
+    display: block;
+    margin: 0 auto 40px;
+    padding: 14px 28px;
+    font-size: 16px;
+    border: none;
+    border-radius: 12px;
+    background-color: #1e3d1e;
+    color: #ffffff;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+#backBtn:hover {
+    background-color: #145214;
+    transform: translateY(-2px);
+}
+
+/* Chart.js canvas */
+canvas {
+    border-radius: 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #chartContainer, table {
+        width: 95%;
+    }
+
+    th, td {
+        padding: 12px 10px;
+        font-size: 14px;
+    }
+
+    #periodSelect {
+        width: 80%;
+    }
+}

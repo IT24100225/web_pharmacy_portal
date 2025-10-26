@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f9f4;
+            font-family: Arial, sans-serif;
+        }
+        .checkout-container {
+            max-width: 850px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 0 12px rgba(0, 128, 0, 0.25);
+        }
+        .btn-green {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-green:hover {
+            background-color: #218838;
+        }
+        .total {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #28a745;
+        }
+        .card-section {
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+<div class="checkout-container">
+    <h2 class="text-center text-success mb-4">Checkout</h2>
+
+    <!-- Order Summary -->
+    <h4>Order Summary</h4>
+    <table class="table table-bordered">
+        <thead class="table-success">
+        <tr>
+            <th>Medicine</th>
+            <th>Quantity</th>
+            <th>Unit Price (Rs.)</th>
+            <th>Total (Rs.)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${cartItems}">
+            <td th:text="${item.medicineName}"></td>
+            <td th:text="${item.quantity}"></td>
+            <td th:text="${item.unitPrice}"></td>
+            <td th:text="${item.totalPrice}"></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="total text-end">
+        Grand Total: Rs. <span th:text="${totalAmount}"></span>
+    </div>
+
+    <!-- Payment Form -->
+    <form th:action="@{/checkout/process}" method="post" class="mt-4">
+        <input type="hidden" name="amount" th:value="${totalAmount}">
+
+        <!-- Shipping Address -->
+        <div class="mb-4">
+            <h5 class="mb-3 text-success">Order Information</h5>
+            <div class="mb-3">
+                <label for="shippingAddress" class="form-label">Shipping Address (Optional)</label>
+                <textarea class="form-control" id="shippingAddress" name="shippingAddress" rows="3" placeholder="Enter your complete shipping address (optional)"></textarea>
+            </div>
+            <div class="mb-3">
+                <label for="notes" class="form-label">Order Notes (Optional)</label>
+                <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="Any special instructions for your order"></textarea>
+            </div>
+        </div>
+
+        <!-- ✅ Payment Method Selection -->
+        <div class="mb-3">
+            <label class="form-label">Select Payment Method</label>
+            <select class="form-select" name="paymentMethod" id="paymentMethod" required>
+                <option value="CARD" selected>Card Payment</option>
+                <option value="CASH">Cash on Delivery</option>
+            </select>
+        </div>
+
+        <!-- Card Payment Section (visible only for CARD) -->
+        <div class="card-section" id="cardSection">
+            <h5 class="mb-3 text-success">Card Details</h5>
+            <div class="mb-3">
+                <label for="cardHolderName" class="form-label">Cardholder Name</label>
+                <input type="text" class="form-control" id="cardHolderName" name="cardHolderName" placeholder="John Doe">
+            </div>
+            <div class="mb-3">
+                <label for="cardNumber" class="form-label">Card Number</label>
+                <input type="text" class="form-control" id="cardNumber" name="cardNumber" placeholder="1234 5678 9012 3456" maxlength="16">
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="expiryDate" class="form-label">Expiry Date</label>
+                    <input type="text" class="form-control" id="expiryDate" name="expiryDate" placeholder="MM/YY">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="cvv" class="form-label">CVV</label>
+                    <input type="password" class="form-control" id="cvv" name="cvv" placeholder="123" maxlength="4">
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-green w-100 mt-3">Pay Now</button>
+    </form>
+
+    <!-- ✅ Optional small script to hide card details when "Cash" is selected -->
+    <script>
+        const paymentMethodSelect = document.getElementById('paymentMethod');
+        const cardSection = document.getElementById('cardSection');
+
+        paymentMethodSelect.addEventListener('change', function() {
+            if (this.value === 'CASH') {
+                cardSection.style.display = 'none';
+            } else {
+                cardSection.style.display = 'block';
+            }
+        });
+    </script>
+
+</div>
+</body>
+</html>

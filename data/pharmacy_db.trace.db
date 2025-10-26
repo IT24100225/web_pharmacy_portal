@@ -1,0 +1,24 @@
+2025-10-22 00:36:54.848542+05:30 jdbc[5]: exception
+org.h2.jdbc.JdbcSQLDataException: Data conversion error converting "22-0001"; SQL statement:
+select max(cast(substring(o1_0.order_id,(character_length(?)-3)) as bigint)) from orders o1_0 where o1_0.order_id like ? escape '' [22018-232]
+2025-10-22 00:37:00.548431+05:30 jdbc[4]: exception
+org.h2.jdbc.JdbcSQLDataException: Data conversion error converting "22-0001"; SQL statement:
+select max(cast(substring(o1_0.order_id,(character_length(?)-3)) as bigint)) from orders o1_0 where o1_0.order_id like ? escape '' [22018-232]
+2025-10-22 00:37:23.253103+05:30 jdbc[5]: exception
+org.h2.jdbc.JdbcSQLDataException: Data conversion error converting "22-0001"; SQL statement:
+select max(cast(substring(o1_0.order_id,(character_length(?)-3)) as bigint)) from orders o1_0 where o1_0.order_id like ? escape '' [22018-232]
+2025-10-22 00:39:57.576036+05:30 jdbc[4]: exception
+org.h2.jdbc.JdbcSQLDataException: Data conversion error converting "22-0001"; SQL statement:
+select max(cast(substring(o1_0.order_id,(character_length(?)-3)) as bigint)) from orders o1_0 where o1_0.order_id like ? escape '' [22018-232]
+2025-10-22 00:40:03.569244+05:30 jdbc[4]: exception
+org.h2.jdbc.JdbcSQLDataException: Data conversion error converting "22-0001"; SQL statement:
+select max(cast(substring(o1_0.order_id,(character_length(?)-3)) as bigint)) from orders o1_0 where o1_0.order_id like ? escape '' [22018-232]
+2025-10-22 00:40:09.536609+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Data conversion error converting "22-0001"; SQL statement:
+select max(cast(substring(o1_0.order_id,(character_length(?)-3)) as bigint)) from orders o1_0 where o1_0.order_id like ? escape '' [22018-232]
+2025-10-22 00:43:06.776163+05:30 jdbc[3]: exception
+org.h2.jdbc.JdbcSQLDataException: Data conversion error converting "22-0001"; SQL statement:
+select max(cast(substring(o1_0.order_id,(character_length(?)-3)) as bigint)) from orders o1_0 where o1_0.order_id like ? escape '' [22018-232]
+2025-10-22 00:43:12.403292+05:30 jdbc[4]: exception
+org.h2.jdbc.JdbcSQLDataException: Data conversion error converting "22-0001"; SQL statement:
+select max(cast(substring(o1_0.order_id,(character_length(?)-3)) as bigint)) from orders o1_0 where o1_0.order_id like ? escape '' [22018-232]

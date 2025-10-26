@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Test</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+    <h1>Admin Dashboard API Test</h1>
+    <div id="results"></div>
+
+    <script>
+        $(document).ready(function() {
+            testAdminStats();
+            testMonthlyRevenue();
+        });
+
+        function testAdminStats() {
+            $.get('/api/admin/stats')
+                .done(function(data) {
+                    $('#results').append('<h2>Admin Stats Test - SUCCESS</h2>');
+                    $('#results').append('<p>Total Customers: ' + (data.totalCustomers || 0) + '</p>');
+                    $('#results').append('<p>Active Orders: ' + (data.activeOrders || 0) + '</p>');
+                    $('#results').append('<p>Total Revenue: $' + (data.totalRevenue || 0).toFixed(2) + '</p>');
+                    $('#results').append('<p>Medicine Stock: ' + (data.medicineStock || 0) + '</p>');
+                })
+                .fail(function(xhr, status, error) {
+                    $('#results').append('<h2>Admin Stats Test - FAILED</h2>');
+                    $('#results').append('<p>Error: ' + error + '</p>');
+                    $('#results').append('<p>Response: ' + xhr.responseText + '</p>');
+                });
+        }
+
+        function testMonthlyRevenue() {
+            $.get('/api/monthly-revenue')
+                .done(function(data) {
+                    $('#results').append('<h2>Monthly Revenue API Test - SUCCESS</h2>');
+                    $('#results').append('<p>Found ' + data.length + ' monthly revenue records</p>');
+                })
+                .fail(function(xhr, status, error) {
+                    $('#results').append('<h2>Monthly Revenue API Test - FAILED</h2>');
+                    $('#results').append('<p>Error: ' + error + '</p>');
+                    $('#results').append('<p>Response: ' + xhr.responseText + '</p>');
+                });
+        }
+    </script>
+</body>
+</html>

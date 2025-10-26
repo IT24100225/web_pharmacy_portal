@@ -1,0 +1,80 @@
+/* Expired Medicines Page Styles */
+#expiredTable {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Table Headers & Cells */
+#expiredTable th,
+#expiredTable td {
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 0.95rem;
+}
+
+#expiredTable th {
+    background: linear-gradient(135deg, #7ed57e, #5eb85e);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+#expiredTable tr:nth-child(even) {
+    background-color: #f0f8f0;
+}
+
+#expiredTable tr:hover {
+    background-color: #d8f0d8;
+}
+
+/* Messages */
+.loading-msg, .empty-msg, .error-msg {
+    text-align: center;
+    font-style: italic;
+    padding: 1rem;
+    font-size: 1rem;
+}
+
+.error-msg { color: #d9534f; } /* soft red */
+.empty-msg { color: #2e7d32; } /* green consistent with theme */
+
+/* Back Button (Apple Green Theme) */
+.back-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #1e3d1e, #145214);
+    color: #ffffff;
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    background: linear-gradient(135deg, #145214, #0f380f);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.25);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    #expiredTable th, #expiredTable td {
+        padding: 12px 10px;
+        font-size: 0.9rem;
+    }
+
+    .back-btn {
+        width: 90%;
+        text-align: center;
+        padding: 12px 0;
+    }
+}
